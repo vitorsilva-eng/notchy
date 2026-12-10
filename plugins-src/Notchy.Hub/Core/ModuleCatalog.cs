@@ -1,3 +1,4 @@
+using Notchy.Hub.Modules.HomeAssistant;
 using Notchy.Hub.Modules.Status;
 
 namespace Notchy.Hub.Core;
@@ -12,6 +13,7 @@ internal static class ModuleCatalog
 
     public static readonly IReadOnlyList<Entry> All =
     [
+        new(HaModule.ModuleKey, "Home Assistant", "Home Assistant", ctx => new HaModule(ctx)),
         new("status", "Notchy Hub", "Status do Hub (diagnóstico)", ctx => new StatusModule(ctx)),
     ];
 }

@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using NotchPeninsula.Plugins;
 using SkiaSharp;
 
@@ -80,7 +79,7 @@ internal sealed class CredentialWindow
 
     private void Paste()
     {
-        string? text = ReadClipboardText();
+        string? text = ClipboardText.Read();
         if (string.IsNullOrEmpty(text)) return;
         foreach (char ch in text)
         {
@@ -127,38 +126,4 @@ internal sealed class CredentialWindow
         canvas.DrawRoundRect(r, 6, 6, bg);
         canvas.DrawText(label, r.MidX, r.MidY + 4.5f, fg);
     }
-
-    // ---- clipboard (text only) ----
-
-    private const uint CF_UNICODETEXT = 13;
-
-    private static string? ReadClipboardText()
-    {
-        if (!IsClipboardFormatAvailable(CF_UNICODETEXT)) return null;
-        for (int attempt = 0; attempt < 5; attempt++)
-        {
-            if (OpenClipboard(IntPtr.Zero))
-            {
-                try
-                {
-                    IntPtr h = GetClipboardData(CF_UNICODETEXT);
-                    if (h == IntPtr.Zero) return null;
-                    IntPtr p = GlobalLock(h);
-                    if (p == IntPtr.Zero) return null;
-                    try { return Marshal.PtrToStringUni(p); }
-                    finally { GlobalUnlock(h); }
-                }
-                finally { CloseClipboard(); }
-            }
-            Thread.Sleep(20);   // another app holds the clipboard
-        }
-        return null;
-    }
-
-    [DllImport("user32.dll")] private static extern bool IsClipboardFormatAvailable(uint format);
-    [DllImport("user32.dll", SetLastError = true)] private static extern bool OpenClipboard(IntPtr owner);
-    [DllImport("user32.dll")] private static extern bool CloseClipboard();
-    [DllImport("user32.dll")] private static extern IntPtr GetClipboardData(uint format);
-    [DllImport("kernel32.dll")] private static extern IntPtr GlobalLock(IntPtr h);
-    [DllImport("kernel32.dll")] private static extern bool GlobalUnlock(IntPtr h);
 }

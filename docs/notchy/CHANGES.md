@@ -61,6 +61,27 @@ project excludes `plugins-src/**`). CI builds it into `publish/plugins/Notchy.Hu
 Measured (8 cores, media paused): Hub loaded with no module on 33.9 MB private; with the status
 module on 34.7–36.1 MB private and 0.39–0.48 % CPU, 0 TCP connections. Plugin load time 63 ms.
 
+## Phase 3: Home Assistant module
+
+`Modules/HomeAssistant/` (Hub setting "Home Assistant", off by default). PLAN.md §3.1.
+
+| Piece | File | What it does |
+|---|---|---|
+| Client | `HaClient.cs` | WebSocket `/api/websocket`: `auth`, then `subscribe_entities` for the pinned ids only; `call_service` for clicks. Reconnects after 2 s, 4 s, 8 s … up to 5 min (±20 % jitter), back to 2 s after any session that authenticated. A rejected token stops retrying until the settings change. Built on `ClientWebSocket` and `System.Text.Json` (no new package) |
+| Domains | `HaEntity.cs` | Lights, switches, fans, covers, `input_boolean` (toggle); scenes, scripts (turn_on); buttons (press). Locks, alarm panels and climate are refused, also inside the client |
+| Module | `HaModule.cs` | Pill "Casa · N" (N = pinned lights/switches on) with a link-state dot; detail page with up to 8 tiles, "Entidades" and "Conexão". Push only: no scheduler job, no polling |
+| Connection window | `HaSetupWindow.cs` | URL + long-lived token; saves only after `GET /api/` answers 200. URL in the host settings (`ha.url`), token in Credential Manager (`Notchy/ha/token`) |
+| Picker | `HaPickerWindow.cs` | One `GET /api/states` when opened, type to filter, click to pin (saved at once in `ha.pinned`) |
+| Shared | `Core/Ui.cs`, `Core/ClipboardText.cs` | Field/button drawing and clipboard text for the Hub's windows |
+
+Tested against a local fake HA (auth, `subscribe_entities`, `call_service`, a restart that refuses
+connections for 5 s, 300 sensors changing 20×/s): subscribed to the 4 supported pinned ids (a pinned
+lock was dropped), external changes arrived by push, service round trip 7–15 ms, reconnect after
+the restart in ≈ 6 s (2 s + 4 s backoff), one attempt and then silence on a bad token, and no
+messages at all from the busy unsubscribed sensors. Not yet tested against the real HA instance
+(`homeassistant.local` did not resolve from this PC during the work). The timer → HA scene hook
+waits for the focus timer (phase 2).
+
 ## Network calls made by the upstream code
 
 | Endpoint | Purpose | In Notchy |
