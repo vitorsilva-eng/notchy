@@ -44,6 +44,19 @@ internal static class HaDomains
         return (d, "press");
     }
 
+    /// <summary>
+    /// The service that switches the entity on or off (used by the focus timer): turn_on/turn_off for
+    /// lights, switches, fans and input_booleans, open/close for covers; scenes, scripts and buttons
+    /// just run, whatever <paramref name="on"/> says.
+    /// </summary>
+    public static (string Domain, string Service) ServiceFor(string entityId, bool on)
+    {
+        string d = DomainOf(entityId);
+        if (d == "cover") return (d, on ? "open_cover" : "close_cover");
+        if (Toggle.Contains(d)) return (d, on ? "turn_on" : "turn_off");
+        return ServiceFor(entityId);
+    }
+
     /// <summary>Short pt-BR state label for a tile.</summary>
     public static string StateLabel(HaEntity? e)
     {

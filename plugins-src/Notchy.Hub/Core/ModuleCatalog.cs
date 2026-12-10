@@ -1,3 +1,4 @@
+using Notchy.Hub.Modules.Focus;
 using Notchy.Hub.Modules.HomeAssistant;
 using Notchy.Hub.Modules.Status;
 
@@ -14,6 +15,7 @@ internal static class ModuleCatalog
     public static readonly IReadOnlyList<Entry> All =
     [
         new(HaModule.ModuleKey, "Home Assistant", "Home Assistant", ctx => new HaModule(ctx)),
+        new(FocusModule.ModuleKey, "Foco", "Timer de foco", ctx => new FocusModule(ctx)),
         new("status", "Notchy Hub", "Status do Hub (diagnóstico)", ctx => new StatusModule(ctx)),
     ];
 }

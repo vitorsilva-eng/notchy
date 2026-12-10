@@ -1,6 +1,4 @@
-using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
 using NotchPeninsula.Plugins;
 using Notchy.Hub.Core;
 using SkiaSharp;
@@ -52,45 +50,16 @@ internal sealed class HaPickerWindow
     {
         try
         {
-            var baseUri = _module.ReadBaseUri();
-            string? token = _module.Context.Vault.Read(HaModule.ModuleKey, HaModule.TokenName);
-            if (baseUri == null || string.IsNullOrEmpty(token)) { _status = "Configure a conexão primeiro."; return; }
-
-            using var req = new HttpRequestMessage(HttpMethod.Get, new Uri(baseUri, "api/states"));
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            token = null;
+            if (!HaRest.IsConfigured(_module.Context)) { _status = "Configure a conexão primeiro."; return; }
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-            using var res = await _module.Context.Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
-            if (!res.IsSuccessStatusCode) { _status = $"O Home Assistant respondeu HTTP {(int)res.StatusCode}."; return; }
-
-            await using var stream = await res.Content.ReadAsStreamAsync(cts.Token);
-            using var doc = await JsonDocument.ParseAsync(stream, default, cts.Token);
-            var list = new List<HaEntity>();
-            int total = 0;
-            foreach (var item in doc.RootElement.EnumerateArray())
-            {
-                total++;
-                string? id = item.TryGetProperty("entity_id", out var idEl) ? idEl.GetString() : null;
-                if (id == null || !HaDomains.Supported(id)) continue;
-                string state = item.TryGetProperty("state", out var s) ? s.ToString() : "";
-                string name = item.TryGetProperty("attributes", out var attrs) && attrs.ValueKind == JsonValueKind.Object
-                              && attrs.TryGetProperty("friendly_name", out var fn) && fn.ValueKind == JsonValueKind.String
-                    ? fn.GetString() ?? id
-                    : id;
-                list.Add(new HaEntity(id, name, state));
-            }
-            list.Sort((a, b) =>
-            {
-                int d = string.CompareOrdinal(a.Domain, b.Domain);
-                return d != 0 ? d : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
-            });
-            _all = list;
+            _all = await HaRest.GetStatesAsync(_module.Context, HaDomains.Supported, cts.Token);
             _loaded = true;
-            HubLog.Info($"[ha] picker loaded {list.Count} of {total} entities");
+            HubLog.Info($"[ha] picker loaded {_all.Count} entities");
             ApplyFilter();
         }
         catch (OperationCanceledException) { _status = "Sem resposta do Home Assistant."; }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException)
+        catch (HttpRequestException ex) when (ex.StatusCode != null) { _status = $"O Home Assistant respondeu HTTP {(int)ex.StatusCode}."; }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or InvalidOperationException)
         {
             _status = "Não foi possível ler as entidades.";
             HubLog.Warn($"[ha] picker load failed: {ex.GetType().Name}");
