@@ -30,6 +30,7 @@ Host changes are kept small so upstream can still be merged (see PLAN.md §4.3).
   used as data (process names, Windows toast text matching, stored settings). 624 entries cover
   the settings window, onboarding, tray menu and island texts; log messages stay in Chinese.
   Set `HKCU\SOFTWARE\Notchy\Language = zh` to see the original UI.
+- **Idle frame pacing.** The island renders at 10 fps while nothing on it changes (see Baseline).
 - **Fewer outside network calls.** The dead-session rules are no longer downloaded from the upstream
   author's server (`DeadSessionRules.RemoteRulesEnabled = false`); the built-in rules file is used.
   The Chinese lyrics and cover services are off (`MediaController.ChineseLyricSourcesEnabled = false`),
@@ -57,7 +58,9 @@ budget in PLAN.md §5.1 is confirmed.
 - **Private memory ≈ 33–36 MB**: well inside the 80 MB target, leaving ~45 MB for the plugins.
 - **Working set ≈ 180–225 MB**: mostly shared/GPU-mapped pages (SkiaSharp, D3D). Private memory is
   the number the budget uses.
-- **CPU 0.7–1.5 % of all cores with media playing, ≈ 1.1 % with media paused**: above the 0.5 % idle
-  target. Cause: the render thread runs at the monitor's refresh rate even when nothing on the island
-  changes (one thread uses ~1.3 s of CPU every 20 s). An idle frame-rate drop in
-  `NotchWindow.RenderThreadLoop` is needed to meet the budget.
+- **CPU 0.7–1.5 % of all cores with media playing, ≈ 1.1 % with media paused** (before idle pacing).
+  Cause: the render thread ran at the monitor's refresh rate even when nothing on the island changed.
+- **Idle frame pacing** (`NotchWindow.RenderThreadLoop`): after 10 frames in a row with nothing sent
+  to the screen and no animation or toast, the loop drops to 10 fps. Mouse input, hotkeys and new
+  toasts wake it at once, and any frame that changes pixels brings it back to the full rate.
+  With media paused: **0.23–0.40 %** (was ≈ 1.1 %).

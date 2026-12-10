@@ -686,6 +686,17 @@ namespace NotchPeninsula
                 }
 
                 long framePeriod = (long)Math.Round((double)Stopwatch.Frequency / IslandRefreshRateHz);
+                // Notchy fork: idle frame pacing. When nothing reached the screen for a few frames
+                // and nothing is animating, drop to IdleFps; input and toasts wake the loop at once.
+                bool quiet = _uploadSerial == _lastSeenUploadSerial
+                             && !_isAnimating && !_isYAnimating && !_isStyleAnimating
+                             && !isToastActive
+                             && Volatile.Read(ref _wakeRequested) == 0;
+                _lastSeenUploadSerial = _uploadSerial;
+                Interlocked.Exchange(ref _wakeRequested, 0);
+                _quietFrames = quiet ? _quietFrames + 1 : 0;
+                if (_quietFrames >= QuietFramesBeforeIdle)
+                    framePeriod = Math.Max(framePeriod, Stopwatch.Frequency / IdleFps);
                 nextTick += framePeriod;
                 long now = clock.ElapsedTicks;
                 // 保留短时等待误差的补偿，落后整帧时才重置排程。
@@ -711,6 +722,21 @@ namespace NotchPeninsula
             }
 
             Win32.CloseTimer(frameTimer);
+        }
+
+        // Notchy fork: idle frame pacing (see RenderThreadLoop).
+        private const int IdleFps = 10;
+        private const int QuietFramesBeforeIdle = 10;
+        private long _uploadSerial;
+        private long _lastSeenUploadSerial;
+        private int _quietFrames;
+        private int _wakeRequested;
+
+        /// <summary>Wake the render thread now and keep it at full rate until the island is quiet again.</summary>
+        internal void WakeRenderer()
+        {
+            Interlocked.Exchange(ref _wakeRequested, 1);
+            _passthroughFrameRequested.Set();
         }
 
         private const int TOPMOST_KEEPALIVE_MS = 5000;
@@ -1046,6 +1072,7 @@ namespace NotchPeninsula
             if (_currentToast != null) ReleaseToastIcons(_currentToast);
 
             _currentToast = toast;
+            WakeRenderer();
             _toastEndTime = DateTime.Now.Add(toast.Duration);
             Renderer.ToastActionHovered = false;
             PlayToastSound();
@@ -1060,6 +1087,7 @@ namespace NotchPeninsula
             if (_currentToast != null) ReleaseToastIcons(_currentToast);
 
             _currentToast = toast;
+            WakeRenderer();
             _toastEndTime = DateTime.Now.Add(toast.Duration);   // 同上：插件提醒可自定义展示时长
             clicked_info = false;
             Renderer.ToastActionHovered = false;
@@ -1189,6 +1217,7 @@ namespace NotchPeninsula
             if (_currentToast != null) ReleaseToastIcons(_currentToast);
 
             _currentToast = toast;
+            WakeRenderer();
             _toastEndTime = DateTime.Now.Add(toast.Duration);
             clicked_info = false;
             Renderer.ToastActionHovered = false;
@@ -2114,6 +2143,7 @@ namespace NotchPeninsula
                 }
 
                 SaveUploadBaseline(ptDst.x, ptDst.y, _scaledWidth, _scaledHeight);
+                _uploadSerial++;
             }
             finally
             {
@@ -2428,6 +2458,9 @@ namespace NotchPeninsula
 
         private IntPtr WndProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
         {
+            // Notchy fork: mouse input (0x0200-0x020E), mouse leave (0x02A3) and hotkeys wake the render loop.
+            if ((msg >= 0x0200 && msg <= 0x020E) || msg == 0x02A3 || msg == Win32.WM_HOTKEY) WakeRenderer();
+
             switch (msg)
             {
                 case Win32.WM_HOTKEY:
