@@ -129,6 +129,10 @@ namespace NotchPeninsula
 
         private void HandlePluginSettingsClick(int x, int y)
         {
+            // Notchy fork: hit-test the click position itself instead of trusting the last hover.
+            // A click that arrives without a preceding WM_MOUSEMOVE (window activation, touch, remote
+            // input) used to fall back to segment 0, so "Lig." could never be chosen that way.
+            UpdatePluginSettingsHover(x, y, out _settingsBackHovered, out _hoveredSettingControl, out _hoveredSettingSegment);
             if (_settingsBackHovered)
             {
                 ClosePluginSettings();
