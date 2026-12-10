@@ -39,7 +39,7 @@ namespace NotchPeninsula
             string aumid, string? displayName = null, string? preferredTitle = null,
             string? launchUri = null, string? conversationName = null)
         {
-            Logger.Info($"请求激活应用，AUMID={aumid}，显示名={displayName}，标题={preferredTitle}，启动协议={launchUri}，会话名={conversationName}");
+            Logger.Info($"请求激活应用，AUMID={aumid}，显示名={displayName}，标题长度={preferredTitle?.Length ?? 0}，启动协议={launchUri}，会话名长度={conversationName?.Length ?? 0}");   // Notchy fork: no chat titles in the log
 
             // 手机连接（Phone Link）转发来的微信通知：点岛应该打开 PC 微信客户端，
             // 而不是把「手机连接」这个中转 App 叫到前台。
@@ -271,7 +271,7 @@ namespace NotchPeninsula
 
                 if (ActivateWindow(hit.Hwnd))
                 {
-                    Logger.Info($"已置前窗口：进程={hit.ProcessName}，标题「{hit.Title}」，类={hit.ClassName}，" +
+                    Logger.Info($"已置前窗口：进程={hit.ProcessName}，类={hit.ClassName}，" +   // Notchy fork: window title not logged
                                 $"0x{hit.Hwnd.ToInt64():X}，原可见={hit.Visible}");
                     if (!hit.Visible)
                         Logger.Warn("该窗口原本被应用藏在托盘里，是外部硬显示出来的；" +

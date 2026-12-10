@@ -8,6 +8,9 @@ namespace NotchPeninsula
 {
     public class ToastNotificationListener : IDisposable
     {
+        // Notchy fork: notification title and body never go into the log (they may hold private messages or codes).
+        private static string Redacted(string? title, string? body) => $"<oculto: {title?.Length ?? 0}+{body?.Length ?? 0} caracteres>";
+
         private UserNotificationListener? _listener;
         private uint _lastNotificationId;
         private bool _initialized;
@@ -146,7 +149,7 @@ namespace NotchPeninsula
                                 // 头像与图标是两条独立通道：有头像时头像出场，预设 icon 只在没头像时才显示。
                                 string avatarSpec = ReadStringProp(root, "avatar", "avatarUrl", "avatar_url", "head");
 
-                                Logger.Info($"[HTTP接口] 收到发送端消息推送到灵动岛 -> 类型: {appName}, 标题: {title}, 内容: {body}, "
+                                Logger.Info($"[HTTP接口] 收到发送端消息推送到灵动岛 -> 类型: {appName}, 标题/内容: {Redacted(title, body)}, "
                                           + $"头像: {ToastIconProvider.Describe(avatarSpec)}, 图标: {ToastIconProvider.Describe(iconSpec)}");
 
                                 var toast = new ToastData
@@ -604,10 +607,10 @@ namespace NotchPeninsula
             if (toast.Title.Contains("微信") || toast.Title.Contains("WeChat") ||
                 toast.Body.Contains("微信") || toast.Body.Contains("WeChat"))
             {
-                Logger.Info($"[Toast] 微信类通知已放行 -> 应用: {appName}, 标题: {toast.Title}, ID: {notification.Id}");
+                Logger.Info($"[Toast] 微信类通知已放行 -> 应用: {appName}, ID: {notification.Id}");
             }
 
-            Logger.Info($"[Toast] 捕获系统通知 -> 应用: {appName} ({aumid}), 标题: {toast.Title}, 内容: {toast.Body}, ID: {notification.Id}");
+            Logger.Info($"[Toast] 捕获系统通知 -> 应用: {appName} ({aumid}), 标题/内容: {Redacted(toast.Title, toast.Body)}, ID: {notification.Id}");
 
             // 应用图标必须趁快照新鲜时就地取：InternalNotification 随时可能被系统撤走，
             // 拖到后台再读 AppInfo 大概率扑空 —— 这就是「部分应用图标读不到」的来源。
@@ -858,5 +861,6 @@ namespace NotchPeninsula
     {
         public string Title { get; set; } = "";
         public ObservableCollection<string> Bodies { get; set; } = new ObservableCollection<string>();
+    
     }
 }

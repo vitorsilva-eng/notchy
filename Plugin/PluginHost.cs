@@ -624,7 +624,7 @@ public sealed class PluginHost
         string avatarSpec = DetachString(reminder.AvatarPath);
 
         if (publish)
-            Logger.Info($"[PluginHost] 插件提醒已投递: {toast.Title} — {toast.Body}");
+            Logger.Info($"[PluginHost] 插件提醒已投递（{toast.Title?.Length ?? 0}+{toast.Body?.Length ?? 0} 字）");   // Notchy fork: no text in the log
         else
             Logger.Info($"[PluginHost] 插件 {pluginId} 已投递私密提醒");
 

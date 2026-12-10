@@ -1144,6 +1144,11 @@ namespace NotchPeninsula
                         else Render();
                     }
                 }
+                else if (_hoveredPluginSettings != -1)
+                {
+                    var pe = GetPluginAt(_hoveredPluginSettings);
+                    if (HasSettingsPage(pe)) { OpenPluginSettings(pe!.Id); Render(); }
+                }
                 else if (_hoveredPluginReload != -1)
                 {
                     var pe = GetPluginAt(_hoveredPluginReload);

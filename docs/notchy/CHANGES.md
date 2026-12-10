@@ -30,6 +30,11 @@ Host changes are kept small so upstream can still be merged (see PLAN.md §4.3).
   used as data (process names, Windows toast text matching, stored settings). 624 entries cover
   the settings window, onboarding, tray menu and island texts; log messages stay in Chinese.
   Set `HKCU\SOFTWARE\Notchy\Language = zh` to see the original UI.
+- **No notification text in the log.** Upstream wrote the title and body of every Windows
+  notification (and chat/window titles when activating an app) to `app.log`, which the
+  "Diagnóstico" button packs for sharing. The log now keeps only the app name and the text length.
+- **Plugin settings button restored** ("Ajustes" in each plugin row, only for plugins that
+  register a settings page). Upstream had removed the entry point, leaving the pages unreachable.
 - **Idle frame pacing.** The island renders at 10 fps while nothing on it changes (see Baseline).
 - **Fewer outside network calls.** The dead-session rules are no longer downloaded from the upstream
   author's server (`DeadSessionRules.RemoteRulesEnabled = false`); the built-in rules file is used.

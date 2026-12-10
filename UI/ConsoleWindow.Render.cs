@@ -1848,7 +1848,8 @@ namespace NotchPeninsula
                 float settingsX = tile.Right - 224f;
                 // 「设置」按钮已删除（用户定稿）：它原来占 56px，现在这段空位让给标题 / 作者行，
                 // 「运行中 · v1.x · 作者」能完整显示（以前长作者名会被截成 …）。三个控件位置不动。
-                float nameTextMax = (settingsX + 56f) - textX - 8f;
+                bool hasSettings = HasSettingsPage(entry);
+                float nameTextMax = (hasSettings ? settingsX : settingsX + 56f) - textX - 8f;
                 float infoTextMax = nameTextMax;
                 // ═══ 上行：插件名称（独占整行，无按钮遮挡） ═══
                 _pluginTitlePaint.Color = _fgColor;
@@ -1892,6 +1893,7 @@ namespace NotchPeninsula
                     DrawSettingsButton(canvas, r, label, hovered, kind: danger
                         ? SettingsButtonKind.Danger : SettingsButtonKind.Standard);
                 }
+                if (hasSettings) DrawRowButton(settingsX, _hoveredPluginSettings == i, "插件设置", false);
                 DrawRowButton((settingsX + 56f), _hoveredPluginReload == i, "重载", false);
                 DrawRowButton((settingsX + 112f), _hoveredPluginRemove == i, "卸载", true);
 

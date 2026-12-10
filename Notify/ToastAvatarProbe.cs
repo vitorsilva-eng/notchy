@@ -90,7 +90,7 @@ namespace NotchPeninsula
                         return;
                     }
 
-                    Logger.Debug($"[通知头像] 通知库里没找到带头像的那条（{title} / {body}）");
+                    Logger.Debug("[通知头像] 通知库里没找到带头像的那条");   // Notchy fork: no notification text in the log
                 }
                 catch (Exception ex)
                 {

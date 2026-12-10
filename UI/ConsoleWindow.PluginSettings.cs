@@ -7,8 +7,7 @@ namespace NotchPeninsula
     public partial class ConsoleWindow
     {
         // 插件设置子页（不占新的侧栏 tab，仍属于「我的插件」那一页）。
-        // ⚠️ 目前**没有入口**：插件页每行的「设置」按钮已按用户要求删除，OpenPluginSettings 不再被调用，
-        //    这套页面只剩代码。要恢复入口，在插件行的操作按钮里接回 OpenPluginSettings(id) 即可。
+        // Notchy fork: entry point restored — the "Ajustes" button in each plugin row (see HasSettingsPage).
         private string? _settingsPluginId;
         private int _settingsScroll;
         private int _hoveredPluginSettings = -1;
@@ -29,6 +28,12 @@ namespace NotchPeninsula
                 .FirstOrDefault(p => string.Equals(p.PluginId, id, StringComparison.OrdinalIgnoreCase));
             return entry.Page == null ? null : (entry.PluginId, entry.Page);
         }
+
+        // Notchy fork: the row button is back, shown only for plugins that registered a settings page.
+        private static bool HasSettingsPage(PluginEntry? pe)
+            => pe != null && pe.IsEnabled && !string.IsNullOrEmpty(pe.Id)
+               && PluginManager.Instance.Host.SettingsPages
+                   .Any(p => string.Equals(p.PluginId, pe.Id, StringComparison.OrdinalIgnoreCase));
 
         private void OpenPluginSettings(string pluginId)
         {
