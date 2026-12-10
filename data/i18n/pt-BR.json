@@ -452,7 +452,7 @@
   "逐字歌词（不可用时自动回退卡拉OK）": "Letra palavra por palavra (volta ao karaokê se indisponível)",
   "歌词延迟补偿": "Ajuste de atraso da letra",
   "死会话自动识别系统": "Detecção automática de sessões mortas",
-  "规则在线更新 · 修判定不用发版": "Regras atualizadas online · correções sem nova versão",
+  "规则在线更新 · 修判定不用发版": "Regras embutidas · download online desativado",
   "更新中…": "Atualizando…",
   "更新数据源": "Atualizar",
   "规则 v{0}": "Regras v{0}",

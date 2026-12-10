@@ -161,8 +161,13 @@ namespace NotchPeninsula
         /// 拉取规则。manual = true 时把失败原因显示在卡片上；false 时除了「版本变了」不刷日志。
         /// 并发点击只跑一次。
         /// </summary>
+        // Notchy fork: rules are not downloaded from the upstream author's server
+        // (api.georgewu.top). The built-in rules (data/dead-session/v1.json) and any cached copy are used.
+        internal static bool RemoteRulesEnabled = false;
+
         internal static async Task RefreshAsync(bool manual)
         {
+            if (!RemoteRulesEnabled) { Logger.Info("[Notchy] remote dead-session rules disabled"); return; }
             if (Interlocked.Exchange(ref _refreshing, 1) == 1) return;
 
             SetBusy(true);

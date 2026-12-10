@@ -30,18 +30,23 @@ Host changes are kept small so upstream can still be merged (see PLAN.md §4.3).
   used as data (process names, Windows toast text matching, stored settings). 624 entries cover
   the settings window, onboarding, tray menu and island texts; log messages stay in Chinese.
   Set `HKCU\SOFTWARE\Notchy\Language = zh` to see the original UI.
-- **Not changed yet** (see "Network calls" below).
+- **Fewer outside network calls.** The dead-session rules are no longer downloaded from the upstream
+  author's server (`DeadSessionRules.RemoteRulesEnabled = false`); the built-in rules file is used.
+  The Chinese lyrics and cover services are off (`MediaController.ChineseLyricSourcesEnabled = false`),
+  so track titles and artists are no longer sent to them. LRCLIB stays on for synced lyrics, and covers
+  come from the media session itself.
 
-## Network calls made by the upstream code (review pending)
+## Network calls made by the upstream code
 
-Found while rebranding; left as-is in phase 0:
+| Endpoint | Purpose | In Notchy |
+|---|---|---|
+| `api.georgewu.top/nps-dsous/v1/rules` | Remote rules for detecting dead media sessions | Off (built-in rules) |
+| `nps.georgewu.top` (`/market`, `/plugins.php`, `/admin/api.php`) | Plugin market | Off |
+| `music.163.com`, `c.y.qq.com`, `y.gtimg.cn`, `api.vkeys.cn` | Lyrics and album art lookups | Off |
+| `lrclib.net` | Synced lyrics, only when "show lyrics" is on | On |
+| `api.github.com/repos/GEORGEWWWU/...`, `gh-proxy.org` mirrors | Update check | Off |
 
-| Endpoint | Purpose |
-|---|---|
-| `api.georgewu.top/nps-dsous/v1/rules` | Remote rules for detecting dead media sessions (built-in fallback exists) |
-| `nps.georgewu.top` (`/market`, `/plugins.php`, `/admin/api.php`) | Plugin market (now disabled) |
-| `music.163.com`, `c.y.qq.com`, `y.gtimg.cn`, `api.vkeys.cn`, `lrclib.net` | Lyrics and album art lookups |
-| `api.github.com/repos/GEORGEWWWU/...`, `gh-proxy.org` mirrors | Update check (now disabled) |
+With lyrics off (the default), Notchy opened no TCP connection in a 4-minute test.
 
 ## Baseline (phase 0)
 
@@ -52,5 +57,7 @@ budget in PLAN.md §5.1 is confirmed.
 - **Private memory ≈ 33–36 MB**: well inside the 80 MB target, leaving ~45 MB for the plugins.
 - **Working set ≈ 180–225 MB**: mostly shared/GPU-mapped pages (SkiaSharp, D3D). Private memory is
   the number the budget uses.
-- **CPU 0.7–1.5 % of all cores with media playing**: above the 0.5 % idle target. Needs the
-  no-media measurement before deciding whether upstream itself must be tuned.
+- **CPU 0.7–1.5 % of all cores with media playing, ≈ 1.1 % with media paused**: above the 0.5 % idle
+  target. Cause: the render thread runs at the monitor's refresh rate even when nothing on the island
+  changes (one thread uses ~1.3 s of CPU every 20 s). An idle frame-rate drop in
+  `NotchWindow.RenderThreadLoop` is needed to meet the budget.

@@ -2059,6 +2059,7 @@ namespace NotchPeninsula
 
         private async Task<string> FetchNeteaseCoverAsync(long songId)
         {
+            if (!ChineseLyricSourcesEnabled) return "";   // Notchy fork
             try
             {
                 _http.DefaultRequestHeaders.Clear();
@@ -2094,6 +2095,11 @@ namespace NotchPeninsula
                     .Replace("&#32;", " ").Replace("&#45;", "-")
                     .Replace("&#40;", "(").Replace("&#41;", ")") ?? "";
 
+        // Notchy fork: upstream sends every track's title and artist to Chinese lyrics/cover services
+        // (api.vkeys.cn, QQ Music, NetEase). Off in this fork: only LRCLIB (lrclib.net) and the cover
+        // the media session itself provides are used.
+        internal static bool ChineseLyricSourcesEnabled = false;
+
         private readonly record struct LuoYueResult(string? Lrc, string? Trans, string? Yrc, string? Cover, string? Mid);
 
         private readonly record struct LuoYueNeteaseResult(string? Lrc, string? Trans, string? Yrc, string? Cover);
@@ -2101,6 +2107,7 @@ namespace NotchPeninsula
         private async Task<LuoYueResult> FetchFromLuoYueAsync(string title, string artist, long durationSec, string ua,
             bool allowVersionVariants = false)
         {
+            if (!ChineseLyricSourcesEnabled) return new LuoYueResult("", "", "", "", "");   // Notchy fork
             try
             {
                 _http.DefaultRequestHeaders.Clear();
@@ -2149,6 +2156,7 @@ namespace NotchPeninsula
         private async Task<LuoYueNeteaseResult> FetchFromLuoYueNeteaseAsync(string title, string artist, string ua,
             bool allowVersionVariants = false)
         {
+            if (!ChineseLyricSourcesEnabled) return new LuoYueNeteaseResult("", "", "", "");   // Notchy fork
             try
             {
                 _http.DefaultRequestHeaders.Clear();
@@ -2206,6 +2214,7 @@ namespace NotchPeninsula
         private async Task<NeteaseOfficialResult> FetchFromNeteaseOfficialAsync(string title, string artist, long durationSec,
             bool allowCover, bool allowVersionVariants = false)
         {
+            if (!ChineseLyricSourcesEnabled) return new NeteaseOfficialResult("", "", "");   // Notchy fork
             try
             {
                 _http.DefaultRequestHeaders.Clear();
@@ -2612,6 +2621,7 @@ namespace NotchPeninsula
 
         private async Task<string> FetchQqCoverAsync(string title, string artist)
         {
+            if (!ChineseLyricSourcesEnabled) return "";   // Notchy fork
             try
             {
                 _http.DefaultRequestHeaders.Clear();
