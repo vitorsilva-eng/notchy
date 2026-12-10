@@ -23,7 +23,7 @@ public static class BuiltinWidgets
 
 public sealed class PluginHost
 {
-    private const string RegistryBase = @"SOFTWARE\NotchPeninsula";
+    private const string RegistryBase = AppIdentity.RegistryPath;
 
     private readonly object _lock = new();
 

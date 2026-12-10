@@ -1112,7 +1112,7 @@ public sealed class JsCompatService
     {
         try
         {
-            using var reg = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\NotchPeninsula");
+            using var reg = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(AppIdentity.RegistryPath);
             return reg?.GetValue(key) is int i ? i : fallback;
         }
         catch { return fallback; }

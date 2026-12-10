@@ -20,7 +20,7 @@ namespace NotchPeninsula
         {
             try
             {
-                using var key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\NotchPeninsula");
+                using var key = Registry.CurrentUser.CreateSubKey(AppIdentity.RegistryPath);
                 return key?.GetValue(SkipVersionValueName, "") as string ?? "";
             }
             catch (Exception ex)
@@ -37,7 +37,15 @@ namespace NotchPeninsula
             Program.SaveSetting(SkipVersionValueName, version);
         }
 
-        public static void StartSilentCheck() => StartCheck(manual: false);
+        // Notchy fork: the upstream checker looks at NotchPeninsula's releases and would offer
+        // to replace Notchy with upstream builds, so it is off until the fork publishes its own.
+        internal static bool UpdateChecksEnabled = false;
+
+        public static void StartSilentCheck()
+        {
+            if (!UpdateChecksEnabled) { Logger.Info("[Notchy] update check disabled in this fork"); return; }
+            StartCheck(manual: false);
+        }
 
         // 手动检测同一时刻只允许一次：连点两下不该发两次请求、弹两个窗。
         private static int _manualCheckRunning;
@@ -69,6 +77,11 @@ namespace NotchPeninsula
         /// </summary>
         public static bool StartManualCheck()
         {
+            if (!UpdateChecksEnabled)
+            {
+                ShowNotice(AppIdentity.ProductName, "Update checks are disabled in this build.", "OK", "");
+                return true;
+            }
             if (Interlocked.CompareExchange(ref _manualCheckRunning, 1, 0) != 0) return false;
             StartCheck(manual: true, popupTask: ShowCheckingPopup());
             return true;
@@ -798,7 +811,7 @@ namespace NotchPeninsula
             }
 
             // 3. 核心标题：不再铺更新日志，只留一句版本提示
-            canvas.DrawText("NotchPeninsula", WIDTH / 2f, 148, _title1Paint);
+            canvas.DrawText(AppIdentity.ProductName, WIDTH / 2f, 148, _title1Paint);
             canvas.DrawText($"发现新版本 v{_version}！是否前往下载？", WIDTH / 2f, 182, _title2Paint);
 
             // 4. 底部按钮组（前往下载 / 不再提醒 / 取消）

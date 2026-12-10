@@ -1602,7 +1602,7 @@ namespace NotchPeninsula
             _dynamicTextPaint.TextAlign = SKTextAlign.Center;
             _dynamicTextPaint.Color = _fgColor;
             _dynamicTextPaint.TextSize = 20f;
-            canvas.DrawText("NotchPeninsula", project.MidX, top + AboutTitleBaseline, _dynamicTextPaint);
+            canvas.DrawText(AppIdentity.ProductName, project.MidX, top + AboutTitleBaseline, _dynamicTextPaint);
             canvas.DrawText("Ryenryen", author.MidX, top + AboutTitleBaseline, _dynamicTextPaint);
             _dynamicTextPaint.Color = SecondaryText;
             _dynamicTextPaint.TextSize = 13f;

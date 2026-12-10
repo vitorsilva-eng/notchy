@@ -1,0 +1,3 @@
+date,build,commit,private_mb_avg,private_mb_max,workingset_mb_avg,cpu_pct_avg_60s_all_cores,threads,children,conditions
+2026-12-10,upstream NotchPeninsula 2.3.5,f4b3494,32.8,46.4,182.7,1.47,33,0,"Release single-file, 60 s warm-up + 60 s sample, 8 cores, media playing in Chrome (SMTC active), first launch"
+2026-12-10,notchy phase0,phase0/rebrand,35.7,38.5,225.4,0.66,31,0,"same method, media playing in Chrome, first launch of renamed profile"

@@ -1,0 +1,14 @@
+Notchy
+Copyright 2026 Notchy contributors
+
+This product is a modified version of NotchPeninsula
+(https://github.com/GEORGEWWWU/NotchPeninsula), Copyright GEORGEWWWU and
+contributors, licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Changes made in this fork are listed in docs/notchy/CHANGES.md, and every
+modified file can be found in the git history against the upstream-main branch.
+
+The built-in notification sounds in data/sound were replaced with sounds
+synthesised for this fork. Third-party icons kept from upstream (for example
+data/image/qq-icon.png, used to label notifications from that app) remain the
+property of their owners.

@@ -19,7 +19,7 @@ internal static unsafe class LiquidRustRenderer
         try
         {
             string dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NotchPeninsula");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataFolderName);
             using var bmp = new SKBitmap(w, h, SKColorType.Bgra8888, SKAlphaType.Unpremul);
             Marshal.Copy(bgra, 0, bmp.GetPixels(), bgra.Length);
             using var img = SKImage.FromBitmap(bmp);

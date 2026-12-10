@@ -320,7 +320,7 @@ namespace NotchPeninsula
                 if (!PluginManager.IsPluginPackage(zipPath))
                     return (false, PluginManager.SupportedImportHint, PluginFailureKind.UnsupportedFile);
 
-                extractDir = Path.Combine(Path.GetTempPath(), "NotchPeninsula", "drop",
+                extractDir = Path.Combine(Path.GetTempPath(), AppIdentity.DataFolderName, "drop",
                     "x_" + Guid.NewGuid().ToString("N")[..8]);
                 if (Directory.Exists(extractDir)) Directory.Delete(extractDir, true);
                 ZipFile.ExtractToDirectory(zipPath, extractDir);

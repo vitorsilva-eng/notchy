@@ -11,7 +11,21 @@ namespace NotchPeninsula
     internal static class AppIdentity
     {
         /// <summary>基础名（无版本号）。图标资源、注册表、目录名都用它。</summary>
-        public const string BaseName = "NotchPeninsula";
+        // Notchy fork: every user-visible name, registry key and data folder comes from here,
+        // so the fork can run side by side with an upstream NotchPeninsula install.
+        // The assembly name and the NotchPeninsula.* namespaces stay unchanged on purpose:
+        // plugins compiled against the upstream host keep loading.
+        public const string BaseName = ProductName;
+
+        public const string ProductName = "Notchy";
+
+        public const string RegistryPath = @"SOFTWARE\Notchy";
+
+        public const string DataFolderName = "Notchy";
+
+        public const string UpstreamName = "NotchPeninsula";
+
+        public const string UpstreamUrl = "https://github.com/GEORGEWWWU/NotchPeninsula";
 
         private static string? _title;
         private static Icon? _icon;

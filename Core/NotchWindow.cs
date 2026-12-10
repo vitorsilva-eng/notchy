@@ -129,7 +129,7 @@ namespace NotchPeninsula
         // 既回收不掉也 Dispose 不了，所以提成字段。
         private Timer? _audioWatchTimer;
         private volatile bool _shuttingDown;
-        private const string AppName = "NotchPeninsula";
+        private const string AppName = AppIdentity.ProductName;
         private static bool _isSyncingState = false; // 防重入锁，性能消耗几乎为 0
         public static bool IsAutoHideEnabled = false;
 
@@ -340,7 +340,7 @@ namespace NotchPeninsula
                 _resolvedTargetHwid = "";
                 try
                 {
-                    using var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\NotchPeninsula");
+                    using var key = Registry.CurrentUser.OpenSubKey(AppIdentity.RegistryPath);
                     _resolvedTargetHwid = key?.GetValue("TargetMonitorHardwareId") as string ?? "";
                 }
                 catch { /* 读不到就按没有硬件 ID 处理，下面的下标逻辑还能用 */ }
@@ -527,7 +527,7 @@ namespace NotchPeninsula
 
             _hwnd = Win32.CreateWindowEx(
                 exStyle,
-                "NotchPeninsulaClass", "NotchPeninsula",
+                "NotchPeninsulaClass", AppIdentity.ProductName,
                 Win32.WS_POPUP | Win32.WS_VISIBLE,
                 x, y, _scaledWidth, _scaledHeight, // 传入缩放后的尺寸
                 _ownerHwnd, IntPtr.Zero, wc.hInstance, IntPtr.Zero
@@ -566,7 +566,7 @@ namespace NotchPeninsula
             // 2. 最后再给托盘对象的各项属性赋值
             _trayIcon = System.Drawing.Icon.ExtractAssociatedIcon(Process.GetCurrentProcess().MainModule!.FileName);
             _notifyIcon.Icon = _trayIcon;
-            _notifyIcon.Text = "NotchPeninsula";
+            _notifyIcon.Text = AppIdentity.ProductName;
 
             // 右键弹自绘菜单；左键沿用系统默认行为（这里不接管）
             _notifyIcon.MouseUp += (s, e) =>
@@ -1941,7 +1941,7 @@ namespace NotchPeninsula
                         using var img = SKImage.FromBitmap(bmp);
                         using var data = img.Encode(SKEncodedImageFormat.Png, 100);
                         string dir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                        using var fs = System.IO.File.Create(System.IO.Path.Combine(dir, "NotchPeninsula", "rust_canvas.png"));
+                        using var fs = System.IO.File.Create(System.IO.Path.Combine(dir, AppIdentity.DataFolderName, "rust_canvas.png"));
                         data.SaveTo(fs);
                     }
                 }

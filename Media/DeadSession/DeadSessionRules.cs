@@ -499,7 +499,7 @@ namespace NotchPeninsula
 
                 return Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "NotchPeninsula", CacheFolderName);
+                    AppIdentity.DataFolderName, CacheFolderName);
             }
         }
 

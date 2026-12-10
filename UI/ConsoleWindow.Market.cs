@@ -1608,7 +1608,7 @@ namespace NotchPeninsula
                 bool ok = false;
                 try
                 {
-                    string tempDir = Path.Combine(Path.GetTempPath(), "NotchPeninsula", "market");
+                    string tempDir = Path.Combine(Path.GetTempPath(), AppIdentity.DataFolderName, "market");
                     string dlDir = Path.Combine(tempDir, mp.Id);
                     Directory.CreateDirectory(dlDir);
                     string tempFile = Path.Combine(dlDir, mp.FileName);
@@ -1703,7 +1703,7 @@ namespace NotchPeninsula
         {
             _marketPendingPluginName = mp.Name;
 
-            string extractDir = Path.Combine(Path.GetTempPath(), "NotchPeninsula", "market", "x_" + mp.Id);
+            string extractDir = Path.Combine(Path.GetTempPath(), AppIdentity.DataFolderName, "market", "x_" + mp.Id);
             if (Directory.Exists(extractDir)) Directory.Delete(extractDir, true);
             ZipFile.ExtractToDirectory(zipPath, extractDir);
 

@@ -309,10 +309,10 @@ namespace NotchPeninsula
         private static string BuildSettings()
         {
             var sb = new StringBuilder();
-            sb.AppendLine(@"===== HKEY_CURRENT_USER\SOFTWARE\NotchPeninsula =====");
+            sb.AppendLine($@"===== HKEY_CURRENT_USER\{AppIdentity.RegistryPath} =====");
             try
             {
-                using var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\NotchPeninsula");
+                using var key = Registry.CurrentUser.OpenSubKey(AppIdentity.RegistryPath);
                 if (key == null)
                 {
                     sb.AppendLine("(键不存在)");

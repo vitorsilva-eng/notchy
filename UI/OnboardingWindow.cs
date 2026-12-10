@@ -113,7 +113,7 @@ namespace NotchPeninsula
             {
                 try
                 {
-                    using var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\NotchPeninsula", false);
+                    using var key = Registry.CurrentUser.OpenSubKey(AppIdentity.RegistryPath, false);
                     return key?.GetValue(RegValue) as string;
                 }
                 catch
@@ -840,7 +840,7 @@ namespace NotchPeninsula
 
             DrawLogo(c, cx - 28f, 92f, 56f);
 
-            Txt(c, "NotchPeninsula", cx, 202f, 34f, FontConfig.Bold, Fg, true);
+            Txt(c, AppIdentity.ProductName, cx, 202f, 34f, FontConfig.Bold, Fg, true);
             Txt(c, "让刘海成为桌面的信息中枢", cx, 234f, 15f, FontConfig.Normal, Sub, true);
             Txt(c, "用一分钟完成 3 项基础偏好设置", cx, 260f, 12.5f, FontConfig.Normal, Faint, true);
 

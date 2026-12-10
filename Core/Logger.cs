@@ -61,7 +61,7 @@ namespace NotchPeninsula
 
         private const int MaxRotatedFiles = 2;
 
-        private const string RotateMutexName = @"Local\NotchPeninsula_LogRotate";
+        private const string RotateMutexName = @"Local\Notchy_LogRotate";
 
         // ---- 异步写盘 ----
         private static readonly ConcurrentQueue<string> _queue = new();
@@ -87,11 +87,11 @@ namespace NotchPeninsula
             {
                 dir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "NotchPeninsula");
+                    AppIdentity.DataFolderName);
             }
             catch
             {
-                dir = Path.Combine(Path.GetTempPath(), "NotchPeninsula");
+                dir = Path.Combine(Path.GetTempPath(), AppIdentity.DataFolderName);
             }
 
             try { Directory.CreateDirectory(dir); } catch { }

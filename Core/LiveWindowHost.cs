@@ -593,7 +593,7 @@ public static class LiveWindowHost
             _ownerSettingsLoaded = true;
             try
             {
-                using var key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\NotchPeninsula");
+                using var key = Registry.CurrentUser.CreateSubKey(AppIdentity.RegistryPath);
                 foreach (var id in SplitOwnerIds(key?.GetValue("LiveWindowOwners") as string)) _knownOwners.Add(id);
                 foreach (var id in SplitOwnerIds(key?.GetValue("LiveWindowDisabledOwners") as string)) _disabledOwners.Add(id);
             }
@@ -613,7 +613,7 @@ public static class LiveWindowHost
     {
         try
         {
-            using var key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\NotchPeninsula");
+            using var key = Registry.CurrentUser.CreateSubKey(AppIdentity.RegistryPath);
             key?.SetValue("LiveWindowOwners", string.Join(";", _knownOwners));
             key?.SetValue("LiveWindowDisabledOwners", string.Join(";", _disabledOwners));
         }

@@ -638,7 +638,7 @@ namespace NotchPeninsula
 
         private static Icon? _appSysIcon;
 
-        private static string _appTitleWithVersion = "NotchPeninsula";
+        private static string _appTitleWithVersion = AppIdentity.ProductName;
         private static float _titleTextInkMidY;
 
         // 侧边栏与通用设置状态

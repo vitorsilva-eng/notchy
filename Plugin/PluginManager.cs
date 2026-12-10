@@ -95,7 +95,7 @@ public sealed class PluginManager
 
     public const string SupportedImportHint = "仅支持导入 .dll 或 .zip 插件";
 
-    private const string RegistryBase = @"SOFTWARE\NotchPeninsula";
+    private const string RegistryBase = AppIdentity.RegistryPath;
     private const string DisabledListValue = "Plugins_Disabled";
     private const string OrderListValue = "Plugins_Order";
     private const string HiddenListValue = "Plugins_Hidden";
@@ -1650,7 +1650,7 @@ public sealed class PluginManager
         return dir;
     }
 
-    private static string ShadowRoot => Path.Combine(Path.GetTempPath(), "NotchPeninsula", "plugins");
+    private static string ShadowRoot => Path.Combine(Path.GetTempPath(), AppIdentity.DataFolderName, "plugins");
 
     private static void CleanShadowRoot()
     {

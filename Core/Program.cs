@@ -15,7 +15,7 @@ namespace NotchPeninsula
         {
             try
             {
-                using var key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\NotchPeninsula");
+                using var key = Registry.CurrentUser.CreateSubKey(AppIdentity.RegistryPath);
                 if (key != null)
                 {
                     ConsoleWindow.SidebarCollapsed = key.GetValue(ConsoleWindow.SidebarCollapsedSetting) is 1;
@@ -289,7 +289,7 @@ namespace NotchPeninsula
         {
             try
             {
-                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\NotchPeninsula");
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(AppIdentity.RegistryPath);
                 return key?.GetValue("TargetMonitorHardwareId") as string ?? "";
             }
             catch { return ""; }
@@ -330,7 +330,7 @@ namespace NotchPeninsula
         {
             try
             {
-                using var key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\NotchPeninsula");
+                using var key = Registry.CurrentUser.CreateSubKey(AppIdentity.RegistryPath);
                 key?.SetValue(name, value);
             }
             catch (Exception ex)
@@ -375,7 +375,7 @@ namespace NotchPeninsula
         {
             InstallCrashLogger();
 
-            using (Mutex mutex = new Mutex(true, "Local\\NotchPeninsula_SingleInstanceMutex", out bool createdNew))
+            using (Mutex mutex = new Mutex(true, "Local\\Notchy_SingleInstanceMutex", out bool createdNew))
             {
                 if (!createdNew)
                 {

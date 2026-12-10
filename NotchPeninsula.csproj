@@ -14,6 +14,10 @@
 		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 
 	<Version>2.3.5</Version>
+	<!-- Notchy fork: visible product name. AssemblyName stays NotchPeninsula so upstream plugins still bind. -->
+	<Product>Notchy</Product>
+	<AssemblyTitle>Notchy</AssemblyTitle>
+	<Company>Notchy (fork of NotchPeninsula)</Company>
 	<!-- 工作站 GC + 并行回收：桌面小进程不该用服务器 GC（每核一套堆，纯浪费） -->
 	<ServerGarbageCollection>false</ServerGarbageCollection>
 	<ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
@@ -55,20 +59,12 @@
 		     ⚠️ 但**新文件必须在这里登记一行**，否则发布后不会拷进输出目录。
 		     显示名可在 data\sound\sound.json 里覆盖（缺失则用文件名）。 -->
 		<Content Include="data\sound\sound.json" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Tri-Tone.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Airdrop.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\NewMail.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Nano.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Complete.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Ding.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Aurora.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Bamboo.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Synth.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\WeChat.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\QQ.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\QQClassic.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\QQLegacy.wav" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="data\sound\Telegram.wav" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="data\sound\Chime.wav" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="data\sound\Done.wav" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="data\sound\Glass.wav" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="data\sound\Pop.wav" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="data\sound\Rise.wav" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="data\sound\Soft.wav" CopyToOutputDirectory="PreserveNewest" />
 		<!-- 死会话判定规则的**内置兜底**：断网 / 服务器挂了 / 首次启动没网时用它判。
 		     服务器上的规则会覆盖它，但客户端永远保留这一份，保证「不更新 NPS 也能改规则」不会
 		     因为一次拉取失败把功能弄没。 -->
