@@ -3,3 +3,4 @@ date,build,commit,private_mb_avg,private_mb_max,workingset_mb_avg,cpu_pct_avg_60
 2026-12-10,notchy phase0,phase0/rebrand,35.7,38.5,225.4,0.66,31,0,"same method, media playing in Chrome, first launch of renamed profile"
 2026-12-10,notchy phase0 + i18n + network off,phase0/network,33.6,46.0,111.8,1.07,30,0,"running instance sampled 60 s after ~2 min uptime, 8 cores, media paused (SMTC session present), settings window closed"
 2026-12-10,notchy phase0 + idle frame pacing,phase0/idle-fps,36.7,,,0.32,,0,"running instance, four 20 s windows after 45 s uptime (0.40/0.39/0.23/0.25), 8 cores, media paused, cursor resting on the island"
+2026-12-10,notchy phase1 Hub skeleton (status module on),phase1/hub-skeleton,36.1,,,0.43,,0,"three 20 s windows (0.39/0.48/0.41) after ~1 min uptime, 8 cores, media paused; Hub with 0 modules on = 33.9 MB private"

@@ -37,6 +37,25 @@ Host changes are kept small so upstream can still be merged (see PLAN.md §4.3).
   so track titles and artists are no longer sent to them. LRCLIB stays on for synced lyrics, and covers
   come from the media session itself.
 
+## Phase 1: Notchy.Hub plugin skeleton
+
+All new integrations live in one plugin, `plugins-src/Notchy.Hub` (built separately; the host
+project excludes `plugins-src/**`). CI builds it into `publish/plugins/Notchy.Hub.dll`.
+
+| Piece | File | What it does |
+|---|---|---|
+| Entry point | `NotchyHubPlugin.cs` | Registers one lazy widget per module and the "Notchy Hub" settings page (one toggle per module, all off by default) |
+| Context | `Core/NotchyContext.cs` | Shared services; the single `HttpClient` (pooled, counted) is created only on first use |
+| Token vault | `Core/TokenVault.cs` | Secrets in Windows Credential Manager as `Notchy/<module>/<name>` (DPAPI, per user) |
+| Credential window | `Core/CredentialWindow.cs` | Masked input with Ctrl+V paste; writes straight to the vault |
+| Scheduler | `Core/Scheduler.cs` | One 5 s host timer for all polling; coalesces nearly-due jobs, ×5 intervals while the session is locked, exponential backoff on failure |
+| Cache | `Core/JsonCache.cs` | Last-known data per module in `%LOCALAPPDATA%\Notchy\hub\cache` |
+| Lazy widget | `Core/LazyWidget.cs` | Builds a module only when it is enabled and first laid out; turning it off disposes it |
+| Diagnostic module | `Modules/Status/` | Optional "Hub" pill with scheduler/HTTP/vault status and a vault test |
+
+Measured (8 cores, media paused): Hub loaded with no module on 33.9 MB private; with the status
+module on 34.7–36.1 MB private and 0.39–0.48 % CPU, 0 TCP connections. Plugin load time 63 ms.
+
 ## Network calls made by the upstream code
 
 | Endpoint | Purpose | In Notchy |

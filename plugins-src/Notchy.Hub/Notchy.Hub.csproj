@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Notchy.Hub: one plugin assembly that hosts every Notchy integration as a lazy module.
+       Must target exactly the host's framework (see NPS_PluginsAPI.md §3.1). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Notchy.Hub</AssemblyName>
+    <RootNamespace>Notchy.Hub</RootNamespace>
+    <Version>0.1.0</Version>
+    <Company>Notchy</Company>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-only reference: the host provides NotchPeninsula.dll and SkiaSharp at run time. -->
+    <ProjectReference Include="..\..\NotchPeninsula.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+  </ItemGroup>
+
+  <!-- Copy the plugin dll next to a host build/publish folder when HostPluginDir is given:
+       dotnet build -c Release -p:HostPluginDir=..\..\publish\plugins -->
+  <Target Name="InstallToHostPlugins" AfterTargets="Build" Condition="'$(HostPluginDir)' != ''">
+    <MakeDir Directories="$(HostPluginDir)" />
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).dll" DestinationFolder="$(HostPluginDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

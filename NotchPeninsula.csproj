@@ -38,6 +38,10 @@
 		<!-- tools\ 下是独立的调试工具（各自带 csproj），不能被主工程的 **\*.cs 通配吃进来，
 		     否则它们的 obj 生成物会和主工程撞 AssemblyInfo（CS0579）。 -->
 		<Compile Remove="tools\**" />
+		<!-- Notchy fork: plugin sources build as their own projects -->
+		<Compile Remove="plugins-src\**" />
+		<None Remove="plugins-src\**" />
+		<EmbeddedResource Remove="plugins-src\**" />
 		<None Remove="tools\**" />
 		<EmbeddedResource Remove="tools\**" />
 		<Page Remove="tools\**" />

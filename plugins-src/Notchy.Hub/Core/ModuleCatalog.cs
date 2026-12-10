@@ -1,0 +1,17 @@
+using Notchy.Hub.Modules.Status;
+
+namespace Notchy.Hub.Core;
+
+/// <summary>
+/// Every module the Hub knows. A module appears in the Hub settings page as a toggle (off by
+/// default) and in the island only while that toggle is on. New integrations are added here.
+/// </summary>
+internal static class ModuleCatalog
+{
+    internal sealed record Entry(string Key, string DisplayName, string SettingLabel, Func<NotchyContext, INotchyModule> Factory);
+
+    public static readonly IReadOnlyList<Entry> All =
+    [
+        new("status", "Notchy Hub", "Status do Hub (diagnóstico)", ctx => new StatusModule(ctx)),
+    ];
+}

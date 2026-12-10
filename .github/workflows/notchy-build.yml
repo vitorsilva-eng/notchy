@@ -35,6 +35,11 @@ jobs:
         shell: pwsh
         run: Rename-Item publish/NotchPeninsula.exe Notchy.exe
 
+      - name: Build Notchy.Hub plugin into publish/plugins
+        run: >
+          dotnet build plugins-src/Notchy.Hub/Notchy.Hub.csproj -c Release
+          -p:HostPluginDir=${{ github.workspace }}/publish/plugins
+
       - uses: actions/upload-artifact@v4
         with:
           name: notchy-win-x64
