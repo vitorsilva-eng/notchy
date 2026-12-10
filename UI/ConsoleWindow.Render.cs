@@ -1845,11 +1845,11 @@ namespace NotchPeninsula
                 canvas.ClipRect(tile);
                 float rowY = tile.Top;
                 float textX = tile.Left + PluginTextInset;
-                float settingsX = tile.Right - 224f;
+                float settingsX = tile.Right - PluginRowControlsSpan;
                 // 「设置」按钮已删除（用户定稿）：它原来占 56px，现在这段空位让给标题 / 作者行，
                 // 「运行中 · v1.x · 作者」能完整显示（以前长作者名会被截成 …）。三个控件位置不动。
                 bool hasSettings = HasSettingsPage(entry);
-                float nameTextMax = (hasSettings ? settingsX : settingsX + 56f) - textX - 8f;
+                float nameTextMax = (hasSettings ? settingsX : settingsX + PluginReloadBtnX) - textX - 8f;
                 float infoTextMax = nameTextMax;
                 // ═══ 上行：插件名称（独占整行，无按钮遮挡） ═══
                 _pluginTitlePaint.Color = _fgColor;
@@ -1887,18 +1887,18 @@ namespace NotchPeninsula
                 const float btnH = 20f;       // 操作按钮矩形
 
                 // 操作按钮（重载 / 卸载）+ 开关
-                void DrawRowButton(float bx, bool hovered, string label, bool danger = false)
+                void DrawRowButton(float bx, float bw, bool hovered, string label, bool danger = false)
                 {
-                    var r = new SKRect(bx, rowY + btnTop, bx + 50, rowY + btnTop + btnH);
+                    var r = new SKRect(bx, rowY + btnTop, bx + bw, rowY + btnTop + btnH);
                     DrawSettingsButton(canvas, r, label, hovered, kind: danger
                         ? SettingsButtonKind.Danger : SettingsButtonKind.Standard);
                 }
-                if (hasSettings) DrawRowButton(settingsX, _hoveredPluginSettings == i, "插件设置", false);
-                DrawRowButton((settingsX + 56f), _hoveredPluginReload == i, "重载", false);
-                DrawRowButton((settingsX + 112f), _hoveredPluginRemove == i, "卸载", true);
+                if (hasSettings) DrawRowButton(settingsX, PluginSettingsBtnW, _hoveredPluginSettings == i, "插件设置", false);
+                DrawRowButton(settingsX + PluginReloadBtnX, PluginReloadBtnW, _hoveredPluginReload == i, "重载", false);
+                DrawRowButton(settingsX + PluginRemoveBtnX, PluginRemoveBtnW, _hoveredPluginRemove == i, "卸载", true);
 
-                float tW = 42, tH = 20;
-                float tX = (settingsX + 168f), tY = rowY + btnTop;
+                float tW = PluginToggleW, tH = 20;
+                float tX = settingsX + PluginToggleX, tY = rowY + btnTop;
                 var tRect = new SKRect(tX, tY, tX + tW, tY + tH);
                 DrawSettingsSwitch(canvas, tRect, entry.IsEnabled, _hoveredPluginToggle == i);
                 canvas.Restore();

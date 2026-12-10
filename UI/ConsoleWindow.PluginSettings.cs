@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using SkiaSharp;
 using NotchPeninsula.Plugins;
 
@@ -28,6 +28,15 @@ namespace NotchPeninsula
                 .FirstOrDefault(p => string.Equals(p.PluginId, id, StringComparison.OrdinalIgnoreCase));
             return entry.Page == null ? null : (entry.PluginId, entry.Page);
         }
+
+        // Notchy fork: plugin row controls sized for the pt-BR labels ("Ajustes", "Recarregar", "Remover").
+        // Offsets are from settingsX = tile.Right - PluginRowControlsSpan.
+        private const float PluginBtnGap = 6f;
+        private const float PluginSettingsBtnW = 58f, PluginReloadBtnW = 80f, PluginRemoveBtnW = 68f, PluginToggleW = 42f;
+        private const float PluginReloadBtnX = PluginSettingsBtnW + PluginBtnGap;
+        private const float PluginRemoveBtnX = PluginReloadBtnX + PluginReloadBtnW + PluginBtnGap;
+        private const float PluginToggleX = PluginRemoveBtnX + PluginRemoveBtnW + PluginBtnGap;
+        private const float PluginRowControlsSpan = PluginToggleX + PluginToggleW + 14f;
 
         // Notchy fork: the row button is back, shown only for plugins that registered a settings page.
         private static bool HasSettingsPage(PluginEntry? pe)

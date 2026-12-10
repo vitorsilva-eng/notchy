@@ -795,12 +795,12 @@ namespace NotchPeninsula
                         if (y >= actionY && y <= actionY + 20)
                         {
                             int idx = slot + _pluginScroll;
-                            float settingsX = rect.Right - 224f;
-                            // 「设置」按钮已删除，[settingsX, +50] 这段不再命中任何控件。
-                            if (x >= settingsX && x <= settingsX + 50 && HasSettingsPage(GetPluginAt(idx))) newHoveredPluginSettings = idx;
-                            else if (x >= settingsX + 56 && x <= settingsX + 106) newHoveredPluginReload = idx;
-                            else if (x >= settingsX + 112 && x <= settingsX + 162) newHoveredPluginRemove = idx;
-                            else if (x >= settingsX + 168 && x <= settingsX + 210) newHoveredPluginToggle = idx;
+                            float settingsX = rect.Right - PluginRowControlsSpan;
+                            float rx = x - settingsX;
+                            if (rx >= 0 && rx <= PluginSettingsBtnW && HasSettingsPage(GetPluginAt(idx))) newHoveredPluginSettings = idx;
+                            else if (rx >= PluginReloadBtnX && rx <= PluginReloadBtnX + PluginReloadBtnW) newHoveredPluginReload = idx;
+                            else if (rx >= PluginRemoveBtnX && rx <= PluginRemoveBtnX + PluginRemoveBtnW) newHoveredPluginRemove = idx;
+                            else if (rx >= PluginToggleX && rx <= PluginToggleX + PluginToggleW) newHoveredPluginToggle = idx;
                         }
                     }
                 }
