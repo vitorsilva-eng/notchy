@@ -9,7 +9,7 @@
     <OutputType>Library</OutputType>
     <AssemblyName>Notchy.Hub</AssemblyName>
     <RootNamespace>Notchy.Hub</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Company>Notchy</Company>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
