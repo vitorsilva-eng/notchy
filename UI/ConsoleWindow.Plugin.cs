@@ -178,7 +178,8 @@ namespace NotchPeninsula
         private static string TruncateText(string? text, SKPaint paint, float maxWidth)
         {
             if (string.IsNullOrEmpty(text)) return "";
-            if (paint.MeasureText(L.T(text)) <= maxWidth) return text;   // 快路径：整串放得下（绝大多数情况）
+            text = L.T(text);   // Notchy fork: translate first, then cut the translation (not the original)
+            if (paint.MeasureText(text) <= maxWidth) return text;   // 快路径：整串放得下（绝大多数情况）
 
             if (maxWidth <= paint.MeasureText("…")) return "…";
 
@@ -187,7 +188,7 @@ namespace NotchPeninsula
             while (hi - lo > 1)
             {
                 int mid = (lo + hi) >> 1;
-                if (paint.MeasureText(L.T(string.Concat(text.AsSpan(0, mid), "…"))) <= maxWidth) lo = mid;
+                if (paint.MeasureText(string.Concat(text.AsSpan(0, mid), "…")) <= maxWidth) lo = mid;
                 else hi = mid;
             }
 

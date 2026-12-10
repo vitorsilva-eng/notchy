@@ -118,6 +118,20 @@ namespace NotchPeninsula
                 });
             }
 
+            // Strings composed of parts, e.g. $"{version} · {origin}{when}": translate each part.
+            foreach (string sep in Separators)
+            {
+                if (!text.Contains(sep)) continue;
+                string[] parts = text.Split(sep);
+                bool changed = false;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    string t = HasCjk(parts[i]) ? Translate(parts[i]) : parts[i];
+                    if (!ReferenceEquals(t, parts[i]) && t != parts[i]) { parts[i] = t; changed = true; }
+                }
+                if (changed) return string.Join(sep, parts);
+            }
+
             // Labels such as "设置：" or "（推荐）": translate the core and keep the punctuation.
             string trimmed = text.Trim().TrimEnd('：', ':', '…').Trim();
             if (trimmed.Length > 0 && trimmed.Length < text.Length && _exact.TryGetValue(trimmed, out var core))
@@ -125,6 +139,8 @@ namespace NotchPeninsula
 
             return text;
         }
+
+        private static readonly string[] Separators = [" · ", "｜", " / "];
 
         private static bool HasCjk(string s)
         {
