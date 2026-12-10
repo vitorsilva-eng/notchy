@@ -182,17 +182,17 @@ public static class LiveWindowDefaults
             if (!string.IsNullOrEmpty(title))
             {
                 float maxW = rect.Width * 0.96f;
-                float w = TitlePaint.MeasureText(title);
+                float w = TitlePaint.MeasureText(L.T(title));
                 if (w > maxW && w > 0f)
                     TitlePaint.TextSize = MathF.Max(4f, TitlePaint.TextSize * (maxW / w));
-                canvas.DrawText(title, cx, rect.Top + rect.Height * 0.44f, TitlePaint);
+                canvas.DrawText(L.T(title), cx, rect.Top + rect.Height * 0.44f, TitlePaint);
             }
 
             PercentPaint.Typeface = FontConfig.SemiBold;
             PercentPaint.Color = frame.Theme.TextColor;
             PercentPaint.TextSize = MathF.Max(4f, rect.Height * 0.22f);
             if (!string.IsNullOrEmpty(percent))
-                canvas.DrawText(percent, cx, rect.Top + rect.Height * 0.82f, PercentPaint);
+                canvas.DrawText(L.T(percent), cx, rect.Top + rect.Height * 0.82f, PercentPaint);
             return;
         }
 
@@ -200,7 +200,7 @@ public static class LiveWindowDefaults
         StatusPaint.Color = frame.Theme.SubTextColor;
         StatusPaint.TextSize = 6.5f;
         if (!string.IsNullOrEmpty(status))
-            canvas.DrawText(status, cx, rect.Top + rect.Height * 0.333f, StatusPaint);
+            canvas.DrawText(L.T(status), cx, rect.Top + rect.Height * 0.333f, StatusPaint);
 
         TitlePaint.Typeface = FontConfig.Bold;
         TitlePaint.Color = frame.Theme.TextColor;
@@ -209,17 +209,17 @@ public static class LiveWindowDefaults
         {
             // 标题允许比内圈略宽，但不能压到圆环上：按矩形宽度等比缩字号（下限 6）。
             float maxW = rect.Width * 0.98f;
-            float w = TitlePaint.MeasureText(title);
+            float w = TitlePaint.MeasureText(L.T(title));
             if (w > maxW && w > 0f)
                 TitlePaint.TextSize = Math.Max(6f, TitlePaint.TextSize * (maxW / w));
-            canvas.DrawText(title, cx, rect.Top + rect.Height * 0.628f, TitlePaint);
+            canvas.DrawText(L.T(title), cx, rect.Top + rect.Height * 0.628f, TitlePaint);
         }
 
         PercentPaint.Typeface = FontConfig.SemiBold;
         PercentPaint.Color = frame.Theme.TextColor;
         PercentPaint.TextSize = 8f;
         if (!string.IsNullOrEmpty(percent))
-            canvas.DrawText(percent, cx, rect.Top + rect.Height * 0.897f, PercentPaint);
+            canvas.DrawText(L.T(percent), cx, rect.Top + rect.Height * 0.897f, PercentPaint);
     }
 
     private static string FormatPercent(int whole)

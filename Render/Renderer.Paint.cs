@@ -486,7 +486,7 @@ namespace NotchPeninsula
                 return;
             }
 
-            w = paint.MeasureText(text);
+            w = paint.MeasureText(L.T(text));
             SKFontMetrics fm = paint.FontMetrics;
             ascent = fm.Ascent;
             descent = fm.Descent;
@@ -547,7 +547,7 @@ namespace NotchPeninsula
             SKPaint paint, byte alpha, bool sub = false)
         {
             paint.Color = ToneText(text, x, baseline, paint, alpha, sub);
-            canvas.DrawText(text, x, baseline, paint);
+            canvas.DrawText(L.T(text), x, baseline, paint);
         }
 
         /// <summary>这个画笔画的是不是「次级文字」（灰字那几档）。</summary>
@@ -851,7 +851,7 @@ namespace NotchPeninsula
                     string sub = text.Substring(start, i - start);
                     runs.Add((sub, currentType, totalWidth));
                     paint.Typeface = currentType;
-                    totalWidth += paint.MeasureText(sub);
+                    totalWidth += paint.MeasureText(L.T(sub));
 
                     currentType = type;
                     start = i;
@@ -866,7 +866,7 @@ namespace NotchPeninsula
                 string sub = text.Substring(start);
                 runs.Add((sub, currentType, totalWidth));
                 paint.Typeface = currentType;
-                totalWidth += paint.MeasureText(sub);
+                totalWidth += paint.MeasureText(L.T(sub));
             }
 
             paint.Typeface = baseTypeface; // 重置画笔

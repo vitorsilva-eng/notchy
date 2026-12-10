@@ -158,8 +158,8 @@ namespace NotchPeninsula
                 _bodyPaint.TextSize = bodySize;
 
                 _cachedToastCompactRightWidth = Math.Max(
-                    _compactTimePaint.MeasureText("现在"),
-                    _compactAppPaint.MeasureText(string.IsNullOrEmpty(_cachedToastAppName) ? "通知" : _cachedToastAppName));
+                    _compactTimePaint.MeasureText(L.T("现在")),
+                    _compactAppPaint.MeasureText(L.T(string.IsNullOrEmpty(_cachedToastAppName) ? "通知" : _cachedToastAppName)));
             }
 
             EnsureIconsLoaded();
@@ -215,9 +215,9 @@ namespace NotchPeninsula
             float compactNowWidth = 0f, compactAppW = 0f, compactRightLeft = 0f;
             if (IsToastCompactMode)
             {
-                compactNowWidth = _compactTimePaint.MeasureText("现在");
+                compactNowWidth = _compactTimePaint.MeasureText(L.T("现在"));
                 string compactAppName0 = string.IsNullOrEmpty(_cachedToastAppName) ? "通知" : _cachedToastAppName;
-                compactAppW = _compactAppPaint.MeasureText(compactAppName0);
+                compactAppW = _compactAppPaint.MeasureText(L.T(compactAppName0));
                 compactRightLeft = rightTextEdge - Math.Max(compactNowWidth, compactAppW);
             }
 
@@ -259,14 +259,14 @@ namespace NotchPeninsula
                 foreach (var run in _cachedToastAppNameRuns)
                 {
                     _bodyPaint.Typeface = run.Type;
-                    canvas.DrawText(run.Text, toastTextX + run.X, line1Y, _bodyPaint);
+                    canvas.DrawText(L.T(run.Text), toastTextX + run.X, line1Y, _bodyPaint);
                 }
                 canvas.Restore();
                 _bodyPaint.Typeface = _normalTypeface; // 重置
 
                 // 「现在」跟正文同色但字号走小字档，量宽/绘制都按 metaSize
                 _bodyPaint.TextSize = metaSize;
-                float nowWidth = _bodyPaint.MeasureText("现在");
+                float nowWidth = _bodyPaint.MeasureText(L.T("现在"));
                 DrawToneText(canvas, "现在", rightTextEdge - nowWidth, line1Y, _bodyPaint, 255);
                 _bodyPaint.TextSize = bodySize; // 复原
             }
@@ -282,7 +282,7 @@ namespace NotchPeninsula
             foreach (var run in _cachedToastSenderRuns)
             {
                 _titlePaint.Typeface = run.Type;
-                canvas.DrawText(run.Text, toastTextX + run.X, senderY, _titlePaint);
+                canvas.DrawText(L.T(run.Text), toastTextX + run.X, senderY, _titlePaint);
             }
             _titlePaint.Typeface = _boldTypeface; // 重置
 
@@ -292,7 +292,7 @@ namespace NotchPeninsula
             foreach (var run in _cachedToastBodyRuns)
             {
                 _bodyPaint.Typeface = run.Type;
-                canvas.DrawText(run.Text, toastTextX + run.X, bodyY, _bodyPaint);
+                canvas.DrawText(L.T(run.Text), toastTextX + run.X, bodyY, _bodyPaint);
             }
             _bodyPaint.Typeface = _normalTypeface; // 重置
 
@@ -315,7 +315,7 @@ namespace NotchPeninsula
                 _tagBgPaint.Color = originalBg;
 
                 _tagTextPaint.Color = _currentTextColor;
-                float aw = _tagTextPaint.MeasureText(toast.ActionLabel);
+                float aw = _tagTextPaint.MeasureText(L.T(toast.ActionLabel));
                 DrawToneText(canvas, toast.ActionLabel, actionRect.MidX - aw / 2f,
                     actionRect.MidY + _tagTextPaint.TextSize * 0.35f, _tagTextPaint, 255);
                 _tagTextPaint.Color = _currentTextColor;   // 与 ApplyThemeColors 的默认值一致
@@ -471,7 +471,7 @@ namespace NotchPeninsula
             {
                 // 有进度：进度条 + 右端百分比（音量 / 静音 / 电源）。
                 string pct = AwarenessPercent(e);
-                float pctW = _awTextPaint.MeasureText(pct);
+                float pctW = _awTextPaint.MeasureText(L.T(pct));
                 float barW = Math.Max(0f, Math.Min(AW_BAR_W, contentRight - pctW - AW_PCT_GAP - contentX));
                 float barY = cy - AW_BAR_H / 2f;
 
@@ -682,19 +682,19 @@ namespace NotchPeninsula
             {
                 result = "";
             }
-            else if (paint.MeasureText(text) <= maxWidth)
+            else if (paint.MeasureText(L.T(text)) <= maxWidth)
             {
                 result = text;
             }
             else
             {
                 const string ellipsis = "…";
-                float ellipsisW = paint.MeasureText(ellipsis);
+                float ellipsisW = paint.MeasureText(L.T(ellipsis));
                 int lo = 0, hi = text.Length;
                 while (lo < hi)
                 {
                     int mid = (lo + hi + 1) / 2;
-                    if (paint.MeasureText(text[..mid]) + ellipsisW <= maxWidth) lo = mid;
+                    if (paint.MeasureText(L.T(text[..mid])) + ellipsisW <= maxWidth) lo = mid;
                     else hi = mid - 1;
                 }
                 result = text[..lo] + ellipsis;
@@ -714,11 +714,11 @@ namespace NotchPeninsula
             float contentW;
             if (e.Progress >= 0f)
             {
-                contentW = AW_BAR_W + AW_PCT_GAP + _awTextPaint.MeasureText(AwarenessPercent(e));
+                contentW = AW_BAR_W + AW_PCT_GAP + _awTextPaint.MeasureText(L.T(AwarenessPercent(e)));
             }
             else
             {
-                contentW = _awTextPaint.MeasureText(AwarenessPrimaryText(e));
+                contentW = _awTextPaint.MeasureText(L.T(AwarenessPrimaryText(e)));
             }
             float w = AW_ICON_LEFT + AW_ICON_BOX + AW_TEXT_GAP + contentW + AW_RIGHT_PAD;
             return Math.Min(Math.Max(AW_MIN_W, w), IslandWidthCap);

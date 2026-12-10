@@ -79,7 +79,7 @@ namespace NotchPeninsula
         {
             if (!UpdateChecksEnabled)
             {
-                ShowNotice(AppIdentity.ProductName, "Update checks are disabled in this build.", "OK", "");
+                ShowNotice(AppIdentity.ProductName, "A verificação de atualizações está desativada nesta versão.", "OK", "");
                 return true;
             }
             if (Interlocked.CompareExchange(ref _manualCheckRunning, 1, 0) != 0) return false;
@@ -423,7 +423,7 @@ namespace NotchPeninsula
 
         // 结论卡的按钮文案是可变的（前往下载站 / 手动前往GitHub下载），宽度跟着文案走。
         private float NoticeButtonWidth =>
-            Math.Max(BTN_WIDTH, _btnTextPaint.MeasureText(_actionLabel) + 36f);
+            Math.Max(BTN_WIDTH, _btnTextPaint.MeasureText(L.T(_actionLabel)) + 36f);
 
         private SKRect GetButtonRect(int index)
         {
@@ -609,7 +609,7 @@ namespace NotchPeninsula
                 {
                     int len = line.Length - start;
                     string sub = line.Substring(start, len);
-                    while (len > 0 && _contentPaint.MeasureText(sub) > maxWidth)
+                    while (len > 0 && _contentPaint.MeasureText(L.T(sub)) > maxWidth)
                     {
                         len--;
                         if (len > 0) sub = line.Substring(start, len);
@@ -811,8 +811,8 @@ namespace NotchPeninsula
             }
 
             // 3. 核心标题：不再铺更新日志，只留一句版本提示
-            canvas.DrawText(AppIdentity.ProductName, WIDTH / 2f, 148, _title1Paint);
-            canvas.DrawText($"发现新版本 v{_version}！是否前往下载？", WIDTH / 2f, 182, _title2Paint);
+            canvas.DrawText(L.T(AppIdentity.ProductName), WIDTH / 2f, 148, _title1Paint);
+            canvas.DrawText(L.T($"发现新版本 v{_version}！是否前往下载？"), WIDTH / 2f, 182, _title2Paint);
 
             // 4. 底部按钮组（前往下载 / 不再提醒 / 取消）
             DrawButton(canvas, 0, "一键更新", primary: true);
@@ -820,7 +820,7 @@ namespace NotchPeninsula
             DrawButton(canvas, 2, "取消", primary: false);
 
             // 5. 底部小字说明：让用户知道「不再提醒」不是永久静音（与底边留出余量）
-            canvas.DrawText("「不再提醒」仅对当前版本有效，之后有新版本仍会提示", WIDTH / 2f, _logicalHeight - 14f, _hintPaint);
+            canvas.DrawText(L.T("「不再提醒」仅对当前版本有效，之后有新版本仍会提示"), WIDTH / 2f, _logicalHeight - 14f, _hintPaint);
 
             DrawCloseButton(canvas);
             UpdateWindow(surface.PeekPixels());
@@ -837,12 +837,12 @@ namespace NotchPeninsula
                 canvas.DrawBitmap(_iconBitmap, new SKRect(iconX, 30, iconX + iconSize, 30 + iconSize), _hqSamplingOpts);
             }
 
-            canvas.DrawText(_noticeTitle, WIDTH / 2f, 148, _title1Paint);
+            canvas.DrawText(L.T(_noticeTitle), WIDTH / 2f, 148, _title1Paint);
 
             var prevAlign = _contentPaint.TextAlign;
             _contentPaint.TextAlign = SKTextAlign.Center;
             for (int i = 0; i < _wrappedLines.Count; i++)
-                canvas.DrawText(_wrappedLines[i], WIDTH / 2f, 182 + i * 22f, _contentPaint);
+                canvas.DrawText(L.T(_wrappedLines[i]), WIDTH / 2f, 182 + i * 22f, _contentPaint);
             _contentPaint.TextAlign = prevAlign;
 
             DrawButton(canvas, 0, _actionLabel, primary: true);
@@ -896,7 +896,7 @@ namespace NotchPeninsula
                 _dynamicFill.Color = hovered ? new SKColor(255, 255, 255, 42) : new SKColor(255, 255, 255, 10);
 
             canvas.DrawRoundRect(rect, 6, 6, _dynamicFill);
-            canvas.DrawText(text, rect.MidX, ButtonY + 26, _btnTextPaint);
+            canvas.DrawText(L.T(text), rect.MidX, ButtonY + 26, _btnTextPaint);
         }
 
         private unsafe void UpdateWindow(SKPixmap pixmap)

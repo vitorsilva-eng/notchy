@@ -220,7 +220,7 @@ namespace NotchPeninsula
         private void RenderMediaPersonalizeCard(SKCanvas canvas, SKRect card)
         {
             DrawSettingsCard(canvas, card);
-            canvas.DrawText("媒体控制", card.Left + 16f, card.Top + 26f, _uiTextPaint);
+            canvas.DrawText(L.T("媒体控制"), card.Left + 16f, card.Top + 26f, _uiTextPaint);
             DrawSettingsButton(canvas, MediaPersResetRect(card), "恢复默认", _hoveredMediaPersReset);
 
             for (int i = 0; i < MediaPersSliderCount; i++)
@@ -232,31 +232,31 @@ namespace NotchPeninsula
                 float railY = track.MidY;
                 float textY = railY + 4.5f;
 
-                canvas.DrawText(MediaPersLabels[i], card.Left + 16f, textY, _uiTextPaint);
+                canvas.DrawText(L.T(MediaPersLabels[i]), card.Left + 16f, textY, _uiTextPaint);
                 DrawSliderTrack(canvas, track.Left, track.Right, railY, track.Left + track.Width * t, hovered);
 
                 string valStr = FormatMediaSliderValue(i, val);
-                float valX = card.Right - 16f - _uiTextPaint.MeasureText(valStr);
-                canvas.DrawText(valStr, valX, textY, _uiTextPaint);
+                float valX = card.Right - 16f - _uiTextPaint.MeasureText(L.T(valStr));
+                canvas.DrawText(L.T(valStr), valX, textY, _uiTextPaint);
             }
         }
 
         private void RenderSpectrumPersonalizeCard(SKCanvas canvas, SKRect card)
         {
             DrawSettingsCard(canvas, card);
-            canvas.DrawText("律动频谱", card.Left + 16f, card.Top + 26f, _uiTextPaint);
+            canvas.DrawText(L.T("律动频谱"), card.Left + 16f, card.Top + 26f, _uiTextPaint);
             DrawSettingsButton(canvas, SpectrumPersResetRect(card), "恢复默认", _hoveredSpectrumPersReset);
 
             // 行 0：频谱段数（4段 / 5段 / 6段 分段按钮）
             var segRect = SpectrumBandSegRect(card);
-            canvas.DrawText("频谱段数", card.Left + 16f, segRect.MidY + 4.5f, _uiTextPaint);
+            canvas.DrawText(L.T("频谱段数"), card.Left + 16f, segRect.MidY + 4.5f, _uiTextPaint);
             int selectedBand = Math.Clamp(Renderer.SpectrumBandCount - Renderer.SpectrumBandCountMin, 0, SpectrumBandLabels.Length - 1);
             DrawSegmented(canvas, segRect.Left, segRect.Top, segRect.Width, segRect.Height,
                 SpectrumBandLabels, selectedBand, _hoveredSpectrumBand);
 
             // 行 1：频谱颜色（下拉框）
             var ddRect = SpectrumColorDropdownRect();
-            canvas.DrawText("频谱颜色", card.Left + 16f, ddRect.MidY + 4.5f, _uiTextPaint);
+            canvas.DrawText(L.T("频谱颜色"), card.Left + 16f, ddRect.MidY + 4.5f, _uiTextPaint);
             DrawPersonalizeDropdown(canvas, DropdownKind.SpectrumColor);
 
             // 行 2~4：灵敏度 / 触发阈值 / 回落速度（滑杆）
@@ -269,12 +269,12 @@ namespace NotchPeninsula
                 float railY = track.MidY;
                 float textY = railY + 4.5f;
 
-                canvas.DrawText(SpectrumSliderLabels[i], card.Left + 16f, textY, _uiTextPaint);
+                canvas.DrawText(L.T(SpectrumSliderLabels[i]), card.Left + 16f, textY, _uiTextPaint);
                 DrawSliderTrack(canvas, track.Left, track.Right, railY, track.Left + track.Width * t, hovered);
 
                 string valStr = FormatSpectrumSliderValue(i, val);
-                float valX = card.Right - 16f - _uiTextPaint.MeasureText(valStr);
-                canvas.DrawText(valStr, valX, textY, _uiTextPaint);
+                float valX = card.Right - 16f - _uiTextPaint.MeasureText(L.T(valStr));
+                canvas.DrawText(L.T(valStr), valX, textY, _uiTextPaint);
             }
         }
 

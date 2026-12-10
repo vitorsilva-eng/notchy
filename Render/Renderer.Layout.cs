@@ -52,8 +52,8 @@ namespace NotchPeninsula
                 string cpuPct = _pctStrs![_cpuUsage];
                 string ramPct = _pctStrs![_ramUsage];
                 // 固定资源占用文本最大宽度，防止右侧元素排版跟着抖动
-                float cpuLabelW = _tagTextPaint.MeasureText(cpuLabel);
-                float ramLabelW = _tagTextPaint.MeasureText(ramLabel);
+                float cpuLabelW = _tagTextPaint.MeasureText(L.T(cpuLabel));
+                float ramLabelW = _tagTextPaint.MeasureText(L.T(ramLabel));
                 float fixedPctW = _textPaint.MeasureText("90%");
                 float cpuPctW = fixedPctW;
                 float ramPctW = fixedPctW;
@@ -323,8 +323,8 @@ namespace NotchPeninsula
                 string ramLabel = "RAM";
                 string cpuPct = _pctStrs![_cpuUsage];
                 string ramPct = _pctStrs![_ramUsage];
-                float cpuLabelW = _tagTextPaint.MeasureText(cpuLabel);
-                float ramLabelW = _tagTextPaint.MeasureText(ramLabel);
+                float cpuLabelW = _tagTextPaint.MeasureText(L.T(cpuLabel));
+                float ramLabelW = _tagTextPaint.MeasureText(L.T(ramLabel));
                 // 固定资源占用文本最大宽度，防止右侧元素排版跟着抖动
                 float fixedPctW = _textPaint.MeasureText("90%");
                 float cpuPctW = fixedPctW;

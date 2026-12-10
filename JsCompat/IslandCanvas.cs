@@ -775,7 +775,7 @@ public sealed class IslandCanvas
                 paint.TextAlign = SKTextAlign.Center;
                 paint.Style = SKPaintStyle.Fill;
                 var fm = paint.FontMetrics;
-                canvas.DrawText(glyph, r.MidX, r.MidY - (fm.Ascent + fm.Descent) / 2f, paint);
+                canvas.DrawText(L.T(glyph), r.MidX, r.MidY - (fm.Ascent + fm.Descent) / 2f, paint);
                 paint.TextAlign = SKTextAlign.Left;
             }
             else
@@ -847,12 +847,12 @@ public sealed class IslandCanvas
             // 画两遍（本体 + 接在末尾的那一段）就有无缝循环的效果，外边由祖先 clip 收边。
             if (n.LoopKind == "flow" && n.LoopMs > 1f && text.Length > 0)
             {
-                float textW = paint.MeasureText(text);
+                float textW = paint.MeasureText(L.T(text));
                 float span = textW + 32f;                       // 两段之间留 32px 空档
                 float phase = (ctx.Now % (long)n.LoopMs) / n.LoopMs;
                 float offset = -phase * span;
-                canvas.DrawText(text, n.X + offset, n.Y, paint);
-                canvas.DrawText(text, n.X + offset + span, n.Y, paint);
+                canvas.DrawText(L.T(text), n.X + offset, n.Y, paint);
+                canvas.DrawText(L.T(text), n.X + offset + span, n.Y, paint);
                 paint.TextAlign = SKTextAlign.Left;
                 paint.Typeface = FontConfig.Normal;
                 canvas.RestoreToCount(saved);
@@ -864,7 +864,7 @@ public sealed class IslandCanvas
             // 把 align 改成 Left 就等于从右边界继续往右画，直接溢出到票券外被裁掉。
             if (n.MaxWidth is float maxW && maxW > 0f)
                 text = Ellipsize(text, paint, maxW);
-            canvas.DrawText(text, n.X, n.Y, paint);
+            canvas.DrawText(L.T(text), n.X, n.Y, paint);
             paint.TextAlign = SKTextAlign.Left;
         }
 
@@ -900,13 +900,13 @@ public sealed class IslandCanvas
 
     private static string Ellipsize(string text, SKPaint paint, float maxWidth)
     {
-        if (paint.MeasureText(text) <= maxWidth) return text;
+        if (paint.MeasureText(L.T(text)) <= maxWidth) return text;
         if (paint.MeasureText("…") > maxWidth) return "";
         int lo = 0, hi = text.Length - 1;
         while (hi - lo > 1)
         {
             int mid = (lo + hi) >> 1;
-            if (paint.MeasureText(string.Concat(text.AsSpan(0, mid), "…")) <= maxWidth) lo = mid;
+            if (paint.MeasureText(L.T(string.Concat(text.AsSpan(0, mid), "…"))) <= maxWidth) lo = mid;
             else hi = mid;
         }
         return lo == 0 ? "…" : string.Concat(text.AsSpan(0, lo), "…");

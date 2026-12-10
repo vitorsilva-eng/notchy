@@ -40,7 +40,7 @@ namespace NotchPeninsula
         internal static readonly bool MarketEnabled = false;
 
         internal const string MarketDisabledMessage =
-            "Plugin market is disabled in Notchy. Install plugins from a local .dll or .zip (Import).";
+            "A loja de plugins está desativada no Notchy. Instale plugins a partir de um arquivo .dll ou .zip (Importar).";
 
         private const string MarketApiUrl = "https://nps.georgewu.top/admin/api.php";
         private const string MarketApiBase = "https://nps.georgewu.top";
@@ -961,7 +961,7 @@ namespace NotchPeninsula
             _loadFailedLinkWidth = 0f;
 
             float maxW = DialogInnerW;
-            float linkW = _subTextPaint.MeasureText(LoadFailedLinkText);
+            float linkW = _subTextPaint.MeasureText(L.T(LoadFailedLinkText));
 
             var line = new List<(string Text, bool IsLink)>();
             var sb = new System.Text.StringBuilder();
@@ -990,7 +990,7 @@ namespace NotchPeninsula
 
                 foreach (char c in text)
                 {
-                    float w = _subTextPaint.MeasureText(c.ToString());
+                    float w = _subTextPaint.MeasureText(L.T(c.ToString()));
 
                     // 链接段内部绝不换行（上面已保证放得下），否则命中区会跨两行
                     if (!isLink && x + w > maxW && (sb.Length > 0 || line.Count > 0)) BreakLine();
@@ -1974,7 +1974,7 @@ namespace NotchPeninsula
             foreach (char c in text)
             {
                 cur.Append(c);
-                if (paint.MeasureText(cur.ToString()) > maxWidth && cur.Length > 1)
+                if (paint.MeasureText(L.T(cur.ToString())) > maxWidth && cur.Length > 1)
                 {
                     lines.Add(cur.ToString(0, cur.Length - 1));
                     cur.Clear();

@@ -12,7 +12,7 @@ namespace NotchPeninsula.Plugins;
 /// <para><b>三种材质都支持</b>：实体按主题纯色亮度、亚克力按「模糊背板 + 涂层」、液态玻璃按
 /// 「背板 + 玻璃明度/雾度」各自建亮度网格。所以插件不需要知道自己跑在哪种材质上。</para>
 ///
-/// <para><b>怎么用</b>：把原来直接调 <c>canvas.DrawText(...)</c> 的地方换成
+/// <para><b>怎么用</b>：把原来直接调 <c>canvas.DrawText(L.T(...))</c> 的地方换成
 /// <see cref="DrawText"/>；图标 / 圆点 / 进度条这类非文字元素用
 /// <see cref="ColorFor"/> 按自己的矩形取色。不需要传矩形 —— 本类会用画笔量出文字包围盒，
 /// 再用当前画布矩阵映射回宿主的亮度网格（插件自己 Translate/Scale 过也能对）。</para>
@@ -98,14 +98,14 @@ public static class PluginTone
         {
             // 没有亮度数据：保持调用方已经设好的颜色（旧行为），只同步一下 alpha
             if (paint.Color.Alpha != a) paint.Color = paint.Color.WithAlpha(a);
-            canvas.DrawText(text, x, baseline, paint);
+            canvas.DrawText(L.T(text), x, baseline, paint);
             return;
         }
 
-        float w = paint.MeasureText(text);
+        float w = paint.MeasureText(L.T(text));
         if (w <= 0f)
         {
-            canvas.DrawText(text, x, baseline, paint);
+            canvas.DrawText(L.T(text), x, baseline, paint);
             return;
         }
 
@@ -115,21 +115,21 @@ public static class PluginTone
         float t = Renderer.PluginToneAt(canvas, area);
         if (t < 0f)
         {
-            canvas.DrawText(text, x, baseline, paint);
+            canvas.DrawText(L.T(text), x, baseline, paint);
             return;
         }
 
         paint.Color = t > Renderer.PluginToneLightAt
             ? (sub ? new SKColor(55, 55, 55) : SKColors.Black).WithAlpha(a)
             : (sub ? new SKColor(180, 180, 180) : SKColors.White).WithAlpha(a);
-        canvas.DrawText(text, x, baseline, paint);
+        canvas.DrawText(L.T(text), x, baseline, paint);
     }
 
     /// <summary>按 TextAlign 把锚点 x 换算成文字左边界。</summary>
     private static float TextLeft(SKPaint paint, string text, float x)
     {
-        if (paint.TextAlign == SKTextAlign.Center) return x - paint.MeasureText(text) * 0.5f;
-        if (paint.TextAlign == SKTextAlign.Right) return x - paint.MeasureText(text);
+        if (paint.TextAlign == SKTextAlign.Center) return x - paint.MeasureText(L.T(text)) * 0.5f;
+        if (paint.TextAlign == SKTextAlign.Right) return x - paint.MeasureText(L.T(text));
         return x;
     }
 
@@ -143,7 +143,7 @@ public static class PluginTone
         byte a = alpha == 255 ? paint.Color.Alpha : alpha;
         if (Renderer.PluginToneReady && !string.IsNullOrEmpty(text))
         {
-            float w = paint.MeasureText(text);
+            float w = paint.MeasureText(L.T(text));
             if (w > 0f)
             {
                 SKFontMetrics fm = paint.FontMetrics;
@@ -152,6 +152,6 @@ public static class PluginTone
                 paint.Color = AccentColor(canvas, area, paint.Color.WithAlpha(a));
             }
         }
-        canvas.DrawText(text, x, baseline, paint);
+        canvas.DrawText(L.T(text), x, baseline, paint);
     }
 }

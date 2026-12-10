@@ -1154,7 +1154,7 @@ namespace NotchPeninsula
             _text.Typeface = face;
             _text.TextSize = size;
             _text.Color = M(color);
-            c.DrawText(s, center ? x - _text.MeasureText(s) / 2f : x, y, _text);
+            c.DrawText(L.T(s), center ? x - _text.MeasureText(L.T(s)) / 2f : x, y, _text);
         }
 
         // ═══════════════════════ 提交 ═══════════════════════

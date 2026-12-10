@@ -787,7 +787,7 @@ namespace NotchPeninsula
                     textX = TEXT_LEFT + CHECK_SLOT;
                 }
 
-                canvas.DrawText(item.Text, textX, baseline, _textPaint);
+                canvas.DrawText(L.T(item.Text), textX, baseline, _textPaint);
             }
         }
 

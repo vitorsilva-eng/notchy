@@ -206,7 +206,7 @@ public static class WidgetKit
             var face = Typeface(weight);
             if (face != null) _measurePaint.Typeface = face;
             _measurePaint.TextSize = size;
-            return _measurePaint.MeasureText(text);
+            return _measurePaint.MeasureText(L.T(text));
         }
     }
 }

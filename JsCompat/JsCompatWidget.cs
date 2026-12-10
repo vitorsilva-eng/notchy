@@ -60,7 +60,7 @@ public sealed class JsCompatWidget : IAutoWidthWidget
         string name = Clip(_entry.Name, 20);
         if (name.Length == 0) return;
 
-        canvas.DrawText(Ellipsize(name, paint, content.Width), content.Left,
+        canvas.DrawText(L.T(Ellipsize(name, paint, content.Width)), content.Left,
             content.MidY + frame.TextOffsetY + CardTextSize * 0.36f, paint);
     }
 
@@ -124,14 +124,14 @@ public sealed class JsCompatWidget : IAutoWidthWidget
     internal static string Ellipsize(string text, SKPaint paint, float maxWidth)
     {
         if (maxWidth <= 0f) return "";
-        if (paint.MeasureText(text) <= maxWidth) return text;
+        if (paint.MeasureText(L.T(text)) <= maxWidth) return text;
         if (paint.MeasureText("…") > maxWidth) return "";
 
         int lo = 0, hi = text.Length - 1;
         while (hi - lo > 1)
         {
             int mid = (lo + hi) >> 1;
-            if (paint.MeasureText(string.Concat(text.AsSpan(0, mid), "…")) <= maxWidth) lo = mid;
+            if (paint.MeasureText(L.T(string.Concat(text.AsSpan(0, mid), "…"))) <= maxWidth) lo = mid;
             else hi = mid;
         }
         return lo == 0 ? "…" : string.Concat(text.AsSpan(0, lo), "…");
@@ -243,7 +243,7 @@ public sealed class JsCompatDetailPage : IDetailPage
 
         var status = _entry.Output.Status;
         string title = status != null && status.Label.Length > 0 ? status.Label : _entry.Name;
-        canvas.DrawText(JsCompatWidget.Ellipsize(title, paint, DesignW - Pad - 100f), Pad, 26f, paint);
+        canvas.DrawText(L.T(JsCompatWidget.Ellipsize(title, paint, DesignW - Pad - 100f)), Pad, 26f, paint);
 
         string stateLabel = status != null ? StateLabel(status.State) : "";
         if (stateLabel.Length > 0)
@@ -251,8 +251,8 @@ public sealed class JsCompatDetailPage : IDetailPage
             paint.TextSize = 10.5f;
             paint.Typeface = FontConfig.Normal;
             paint.Color = StateColor(status!.State, frame.Theme.SubTextColor).WithAlpha(alpha);
-            float w = paint.MeasureText(stateLabel);
-            canvas.DrawText(stateLabel, DesignW - Pad - w, 26f, paint);
+            float w = paint.MeasureText(L.T(stateLabel));
+            canvas.DrawText(L.T(stateLabel), DesignW - Pad - w, 26f, paint);
         }
 
         LayoutCanvas(rect, model, out _, out _, out _, out var target);
@@ -414,13 +414,13 @@ public sealed class JsCompatDetailPage : IDetailPage
             paint.TextSize = 13.5f;
             paint.Typeface = FontConfig.SemiBold;
             paint.Color = frame.Theme.TextColor.WithAlpha(alpha);
-            canvas.DrawText(_entry.Name, Pad, y, paint);
+            canvas.DrawText(L.T(_entry.Name), Pad, y, paint);
 
             paint.TextSize = 11.5f;
             paint.Typeface = FontConfig.Normal;
             paint.Color = frame.Theme.SubTextColor.WithAlpha(alpha);
             string msg = output.Error.Length > 0 ? output.Error : "这个插件没有 status 输出";
-            canvas.DrawText(JsCompatWidget.Ellipsize(msg, paint, W - Pad * 2), Pad, y + 22, paint);
+            canvas.DrawText(L.T(JsCompatWidget.Ellipsize(msg, paint, W - Pad * 2)), Pad, y + 22, paint);
             canvas.Restore();
             return;
         }
@@ -430,7 +430,7 @@ public sealed class JsCompatDetailPage : IDetailPage
         paint.Typeface = FontConfig.SemiBold;
         paint.Color = frame.Theme.TextColor.WithAlpha(alpha);
         string title = status.Label.Length > 0 ? status.Label : _entry.Name;
-        canvas.DrawText(JsCompatWidget.Ellipsize(title, paint, W - Pad * 2 - 60), Pad, y, paint);
+        canvas.DrawText(L.T(JsCompatWidget.Ellipsize(title, paint, W - Pad * 2 - 60)), Pad, y, paint);
 
         string stateLabel = StateLabel(status.State);
         if (stateLabel.Length > 0)
@@ -438,8 +438,8 @@ public sealed class JsCompatDetailPage : IDetailPage
             paint.TextSize = 10.5f;
             paint.Typeface = FontConfig.Normal;
             paint.Color = StateColor(status.State, frame.Theme.SubTextColor).WithAlpha(alpha);
-            float w = paint.MeasureText(stateLabel);
-            canvas.DrawText(stateLabel, W - Pad - w, y, paint);
+            float w = paint.MeasureText(L.T(stateLabel));
+            canvas.DrawText(L.T(stateLabel), W - Pad - w, y, paint);
         }
 
         y += 8f;
@@ -453,7 +453,7 @@ public sealed class JsCompatDetailPage : IDetailPage
             foreach (var line in Wrap(status.Summary, paint, W - Pad * 2, 2))
             {
                 y += SummaryLineH;
-                canvas.DrawText(line, Pad, y, paint);
+                canvas.DrawText(L.T(line), Pad, y, paint);
             }
         }
 
@@ -484,12 +484,12 @@ public sealed class JsCompatDetailPage : IDetailPage
                 paint.TextSize = 10.5f;
                 paint.Typeface = FontConfig.Normal;
                 paint.Color = frame.Theme.SubTextColor.WithAlpha(alpha);
-                canvas.DrawText(status.Metrics[i].Label, x, top + 12, paint);
+                canvas.DrawText(L.T(status.Metrics[i].Label), x, top + 12, paint);
 
                 paint.TextSize = 14f;
                 paint.Typeface = FontConfig.SemiBold;
                 paint.Color = frame.Theme.TextColor.WithAlpha(alpha);
-                canvas.DrawText(JsCompatWidget.Ellipsize(status.Metrics[i].Value, paint, colW - 8), x, top + 30, paint);
+                canvas.DrawText(L.T(JsCompatWidget.Ellipsize(status.Metrics[i].Value, paint, colW - 8)), x, top + 30, paint);
             }
             y += (float)Math.Ceiling(status.Metrics.Count / 2.0) * 38f;
         }
@@ -510,15 +510,15 @@ public sealed class JsCompatDetailPage : IDetailPage
 
                 paint.Typeface = FontConfig.Normal;
                 paint.Color = frame.Theme.TextColor.WithAlpha(alpha);
-                canvas.DrawText(JsCompatWidget.Ellipsize(status.Items[i].Text, paint, W - Pad * 2 - 76), Pad, top + ItemRowH * 0.68f, paint);
+                canvas.DrawText(L.T(JsCompatWidget.Ellipsize(status.Items[i].Text, paint, W - Pad * 2 - 76)), Pad, top + ItemRowH * 0.68f, paint);
 
                 string value = status.Items[i].Value;
                 if (value.Length > 0)
                 {
                     paint.Typeface = FontConfig.SemiBold;
                     paint.Color = frame.Theme.SubTextColor.WithAlpha(alpha);
-                    float w = paint.MeasureText(value);
-                    canvas.DrawText(value, W - Pad - w, top + ItemRowH * 0.68f, paint);
+                    float w = paint.MeasureText(L.T(value));
+                    canvas.DrawText(L.T(value), W - Pad - w, top + ItemRowH * 0.68f, paint);
                 }
             }
             y = rowTop + status.Items.Count * ItemRowH;
@@ -539,7 +539,7 @@ public sealed class JsCompatDetailPage : IDetailPage
             paint.TextSize = 10.5f;
             paint.Typeface = FontConfig.Normal;
             paint.Color = frame.Theme.SubTextColor.WithAlpha(alpha);
-            canvas.DrawText(JsCompatWidget.Ellipsize(status.Note, paint, W - Pad * 2), Pad, y + 12, paint);
+            canvas.DrawText(L.T(JsCompatWidget.Ellipsize(status.Note, paint, W - Pad * 2)), Pad, y + 12, paint);
             y += 18f;
         }
 
@@ -550,12 +550,12 @@ public sealed class JsCompatDetailPage : IDetailPage
             paint.TextSize = 10f;
             foreach (var tag in status.Tags)
             {
-                float tw = paint.MeasureText(tag) + 14f;
+                float tw = paint.MeasureText(L.T(tag)) + 14f;
                 if (x + tw > W - Pad) break;
                 paint.Color = frame.Theme.SubTextColor.WithAlpha((byte)(alpha * 0.16f));
                 canvas.DrawRoundRect(new SKRect(x, y, x + tw, y + 16f), 8, 8, paint);
                 paint.Color = frame.Theme.SubTextColor.WithAlpha(alpha);
-                canvas.DrawText(tag, x + 7f, y + 11.5f, paint);
+                canvas.DrawText(L.T(tag), x + 7f, y + 11.5f, paint);
                 x += tw + 6f;
             }
         }
@@ -619,7 +619,7 @@ public sealed class JsCompatDetailPage : IDetailPage
             while (lo < hi)
             {
                 int mid = (lo + hi + 1) >> 1;
-                if (paint.MeasureText(text.Substring(start, mid)) <= maxWidth) lo = mid;
+                if (paint.MeasureText(L.T(text.Substring(start, mid))) <= maxWidth) lo = mid;
                 else hi = mid - 1;
             }
             if (lo == 0) lo = 1;

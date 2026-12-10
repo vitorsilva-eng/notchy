@@ -170,7 +170,7 @@ namespace NotchPeninsula
             if (kind != DropdownKind.Material) return PERSONALIZE_DD_W;
             var (options, selected) = PersonalizeDropdownOptions(kind);
             string text = selected >= 0 && selected < options.Length ? options[selected] : "";
-            float w = DROPDOWN_TEXT_PAD_L + DROPDOWN_CHEVRON_AREA + _uiTextPaint.MeasureText(text) + 8f;
+            float w = DROPDOWN_TEXT_PAD_L + DROPDOWN_CHEVRON_AREA + _uiTextPaint.MeasureText(L.T(text)) + 8f;
             return Math.Clamp(w, PERSONALIZE_DD_W, PERSONALIZE_DD_MAX_W);
         }
 

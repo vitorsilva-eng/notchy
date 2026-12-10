@@ -161,10 +161,10 @@ namespace NotchPeninsula
 
             var header = new SKRect(CONTENT_L, topY, LeftColumnRight, topY + SETTINGS_HEADER_H);
             DrawSettingsCard(canvas, header);
-            canvas.DrawText("插件设置", CONTENT_TEXT_X, topY + 26, _uiTextPaint);
+            canvas.DrawText(L.T("插件设置"), CONTENT_TEXT_X, topY + 26, _uiTextPaint);
 
             string name = info == null ? "(插件未提供设置页)" : PluginManager.Instance.Host.GetPluginDisplayName(info.Value.PluginId);
-            canvas.DrawText(TruncateText(name, _uiTextPaint, LeftColumnRight - CONTENT_TEXT_X - 16f),
+            canvas.DrawText(L.T(TruncateText(name, _uiTextPaint, LeftColumnRight - CONTENT_TEXT_X - 16f)),
                 CONTENT_TEXT_X, topY + 48, _subTextPaint);
 
             var back = GetSettingsBackRect();
@@ -174,10 +174,10 @@ namespace NotchPeninsula
             var listRect = new SKRect(RightColumnLeft, listY, WIDTH - CONTENT_RM, ContentBottom);
             DrawSettingsCard(canvas, listRect);
 
-            canvas.DrawText("插件参数", RightColumnText, listY + 23, _uiTextPaint);
+            canvas.DrawText(L.T("插件参数"), RightColumnText, listY + 23, _uiTextPaint);
             if (info == null)
             {
-                canvas.DrawText("这个插件没有提供设置页。", RightColumnText, listY + 48, _subTextPaint);
+                canvas.DrawText(L.T("这个插件没有提供设置页。"), RightColumnText, listY + 48, _subTextPaint);
                 return;
             }
 
@@ -195,7 +195,7 @@ namespace NotchPeninsula
                 if (row.Bottom < listRect.Top || row.Top > listRect.Bottom) continue;
 
                 var c = controls[i];
-                canvas.DrawText(TruncateText(c.Label, _subTextPaint, SettingsValueX - RightColumnText - 16f),
+                canvas.DrawText(L.T(TruncateText(c.Label, _subTextPaint, SettingsValueX - RightColumnText - 16f)),
                     RightColumnText + 4f, row.Top + 19f, _subTextPaint);
 
                 var valueRect = GetSettingsValueRect(i);
@@ -244,8 +244,8 @@ namespace NotchPeninsula
             DrawSliderTrack(canvas, r.Left, r.Right, r.MidY, r.Left + r.Width * t, hovered);
 
             string text = value.ToString("0.###", CultureInfo.InvariantCulture);
-            float tw = _subTextPaint.MeasureText(text);
-            canvas.DrawText(text, r.Right - tw, r.Top + 10f, _subTextPaint);
+            float tw = _subTextPaint.MeasureText(L.T(text));
+            canvas.DrawText(L.T(text), r.Right - tw, r.Top + 10f, _subTextPaint);
         }
     }
 }

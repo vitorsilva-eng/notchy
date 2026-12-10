@@ -178,7 +178,7 @@ namespace NotchPeninsula
         private static string TruncateText(string? text, SKPaint paint, float maxWidth)
         {
             if (string.IsNullOrEmpty(text)) return "";
-            if (paint.MeasureText(text) <= maxWidth) return text;   // 快路径：整串放得下（绝大多数情况）
+            if (paint.MeasureText(L.T(text)) <= maxWidth) return text;   // 快路径：整串放得下（绝大多数情况）
 
             if (maxWidth <= paint.MeasureText("…")) return "…";
 
@@ -187,7 +187,7 @@ namespace NotchPeninsula
             while (hi - lo > 1)
             {
                 int mid = (lo + hi) >> 1;
-                if (paint.MeasureText(string.Concat(text.AsSpan(0, mid), "…")) <= maxWidth) lo = mid;
+                if (paint.MeasureText(L.T(string.Concat(text.AsSpan(0, mid), "…"))) <= maxWidth) lo = mid;
                 else hi = mid;
             }
 
@@ -292,7 +292,7 @@ namespace NotchPeninsula
             if (end <= start) return;
             string seg = text[start..end];
             if (typeface != null) paint.Typeface = typeface;
-            canvas.DrawText(seg, x, y, paint);
+            canvas.DrawText(L.T(seg), x, y, paint);
             paint.Typeface = baseTypeface;
         }
 
@@ -301,7 +301,7 @@ namespace NotchPeninsula
             if (end <= start) return 0f;
             var baseTypeface = paint.Typeface;
             if (typeface != null) paint.Typeface = typeface;
-            float w = paint.MeasureText(text[start..end]);
+            float w = paint.MeasureText(L.T(text[start..end]));
             paint.Typeface = baseTypeface;
             return w;
         }

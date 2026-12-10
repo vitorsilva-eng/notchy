@@ -196,7 +196,7 @@ namespace NotchPeninsula
         private float JsPillWidth(string label)
         {
             _subTextPaint.TextSize = 11.5f;
-            return _subTextPaint.MeasureText(label) + 22f;
+            return _subTextPaint.MeasureText(L.T(label)) + 22f;
         }
 
         private List<SKRect> JsChoicePills(IslandSettingDef def, SKRect area)
@@ -226,8 +226,8 @@ namespace NotchPeninsula
                 _subTextPaint.Color = on ? AccentText : _fgColor;
                 _subTextPaint.TextSize = 11.5f;
                 string label = def.Choices[i].Label;
-                float tw = _subTextPaint.MeasureText(label);
-                canvas.DrawText(label, r.MidX - tw / 2f, r.MidY + 4f, _subTextPaint);
+                float tw = _subTextPaint.MeasureText(L.T(label));
+                canvas.DrawText(L.T(label), r.MidX - tw / 2f, r.MidY + 4f, _subTextPaint);
             }
             _subTextPaint.Color = SecondaryText;
         }
@@ -301,7 +301,7 @@ namespace NotchPeninsula
             foreach (var f in fields)
             {
                 string label = f.Label.Length > 0 ? f.Label : f.Key;
-                wanted = Math.Max(wanted, _uiTextPaint.MeasureText(label));
+                wanted = Math.Max(wanted, _uiTextPaint.MeasureText(L.T(label)));
                 widestControl = Math.Max(widestControl, JsMinControlWidth(f));
             }
 
@@ -399,10 +399,10 @@ namespace NotchPeninsula
             _uiTextPaint.TextSize = 13f;
             string label = def.Label.Length > 0 ? def.Label : def.Key;
             if (JsIsMultiline(def))
-                canvas.DrawText(label, card.Left + 16f, card.Top + 21f, _uiTextPaint);   // 多行项：标签单独占一行
+                canvas.DrawText(L.T(label), card.Left + 16f, card.Top + 21f, _uiTextPaint);   // 多行项：标签单独占一行
             else
                 // 列宽已经按最长标签算过，正常不会截；只有极端长的一句才留个省略号兜底
-                canvas.DrawText(TruncateText(label, _uiTextPaint, _jsFieldLabelW - 6f),
+                canvas.DrawText(L.T(TruncateText(label, _uiTextPaint, _jsFieldLabelW - 6f)),
                     card.Left + 16f, card.MidY + 4.5f, _uiTextPaint);
             _uiTextPaint.TextSize = 13.5f;
 
@@ -426,10 +426,10 @@ namespace NotchPeninsula
             DrawSettingsCard(canvas, head);
 
             _uiTextPaint.Color = _fgColor;
-            canvas.DrawText($"{entry.Name} · 设置", JsLeft + 102f, topY + 32f, _uiTextPaint);
+            canvas.DrawText(L.T($"{entry.Name} · 设置"), JsLeft + 102f, topY + 32f, _uiTextPaint);
 
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText("点右边的值直接改，改完点右下角「保存」", JsLeft + 102f, topY + 52f, _subTextPaint);
+            canvas.DrawText(L.T("点右边的值直接改，改完点右下角「保存」"), JsLeft + 102f, topY + 52f, _subTextPaint);
 
             DrawJsPill(canvas, JsConfigBackRect, "‹ 返回", hovered: _jsConfigBackHovered);
 
@@ -439,7 +439,7 @@ namespace NotchPeninsula
                 var empty = new SKRect(JsLeft, JsConfigRowsTop, JsRight, JsConfigRowsTop + 60f);
                 DrawSettingsCard(canvas, empty);
                 _subTextPaint.Color = SecondaryText;
-                canvas.DrawText("这个插件没有可配置项。", JsLeft + 16f, JsConfigRowsTop + 34f, _subTextPaint);
+                canvas.DrawText(L.T("这个插件没有可配置项。"), JsLeft + 16f, JsConfigRowsTop + 34f, _subTextPaint);
 
                 // 没有设置项、但有数据源的插件（比如只读一份 JSON 的那种）也要能授权
                 if (JsHasSourceSection)
@@ -529,7 +529,7 @@ namespace NotchPeninsula
             var card = JsSourceCardRect();
 
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText("数据来源", block.Left + 4f, block.Top + 11f, _subTextPaint);
+            canvas.DrawText(L.T("数据来源"), block.Left + 4f, block.Top + 11f, _subTextPaint);
 
             DrawSettingsCard(canvas, card);
             if (_jsSourceHoverRow)
@@ -544,7 +544,7 @@ namespace NotchPeninsula
             _uiTextPaint.Color = _fgColor;
             _uiTextPaint.TextSize = 13f;
             // 授权过就两行（名称 + 文件名），没授权就一行居中
-            canvas.DrawText("只读数据源", card.Left + 16f,
+            canvas.DrawText(L.T("只读数据源"), card.Left + 16f,
                 name.Length > 0 ? card.Top + 19f : card.MidY + 4.5f, _uiTextPaint);
             _uiTextPaint.TextSize = 13.5f;
 
@@ -557,7 +557,7 @@ namespace NotchPeninsula
             {
                 _subTextPaint.Color = SecondaryText;
                 float avail = pill.Left - 8f - (card.Left + 16f);
-                canvas.DrawText(TruncateText(name, _subTextPaint, Math.Max(40f, avail)),
+                canvas.DrawText(L.T(TruncateText(name, _subTextPaint, Math.Max(40f, avail))),
                     card.Left + 16f, card.Top + 34f, _subTextPaint);
             }
         }
@@ -607,28 +607,28 @@ namespace NotchPeninsula
             canvas.DrawRoundRect(card, 12f, 12f, _dynamicFillPaint);
 
             _uiTextPaint.Color = _fgColor;
-            canvas.DrawText("只读数据源", card.Left + 20f, card.Top + 34f, _uiTextPaint);
+            canvas.DrawText(L.T("只读数据源"), card.Left + 20f, card.Top + 34f, _uiTextPaint);
 
             // 正文一律 11.5：插件名只靠颜色和字重区分，不放大字号
             // （同一段说明文字里混三种字号，看着就是没排过版）
             _subTextPaint.TextSize = 11.5f;
             _subTextPaint.Typeface = FontConfig.SemiBold;
             _subTextPaint.Color = _fgColor;
-            canvas.DrawText(entry.Name, card.Left + 20f, card.Top + 62f, _subTextPaint);
+            canvas.DrawText(L.T(entry.Name), card.Left + 20f, card.Top + 62f, _subTextPaint);
             _subTextPaint.Typeface = FontConfig.Normal;
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText("仅在插件和所属页面均开启时刷新。", card.Left + 20f, card.Top + 84f, _subTextPaint);
+            canvas.DrawText(L.T("仅在插件和所属页面均开启时刷新。"), card.Left + 20f, card.Top + 84f, _subTextPaint);
 
             string path = service.GetSourcePath(entry.Id);
             string name = path.Length > 0 ? Path.GetFileName(path) : "";
-            canvas.DrawText(name.Length > 0 ? "当前：" + name : "尚未选择文件",
+            canvas.DrawText(L.T(name.Length > 0 ? "当前：" + name : "尚未选择文件"),
                 card.Left + 20f, card.Top + 106f, _subTextPaint);
 
             DrawJsPill(canvas, JsSourcePickRect, "选择并授权读取文件…", primary: true, hovered: _jsSourceHoverPick);
             if (name.Length > 0)
                 DrawJsPill(canvas, JsSourceRevokeRect, "取消授权", hovered: _jsSourceHoverRevoke);
 
-            canvas.DrawText("只读你选中的本地 UTF-8 文件，插件只能读到内容、不能写。",
+            canvas.DrawText(L.T("只读你选中的本地 UTF-8 文件，插件只能读到内容、不能写。"),
                 card.Left + 20f, JsSourcePickRect.Bottom + 20f, _subTextPaint);
 
             DrawJsPill(canvas, JsSourceCancelRect, "取消", hovered: _jsSourceHoverCancel);
@@ -764,7 +764,7 @@ namespace NotchPeninsula
                 foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
                 {
                     if (drawn++ >= maxLines) break;
-                    canvas.DrawText(TruncateText(line, _subTextPaint, rect.Width - 20f), rect.Left + 10f, ly, _subTextPaint);
+                    canvas.DrawText(L.T(TruncateText(line, _subTextPaint, rect.Width - 20f)), rect.Left + 10f, ly, _subTextPaint);
                     ly += JS_LINE_H;
                 }
                 if (focused) DrawJsCaret(canvas, text, rect, _jsCaret, true);
@@ -795,7 +795,7 @@ namespace NotchPeninsula
             _subTextPaint.Color = focused ? _fgColor : SecondaryText;
             float avail = rect.Width - 20f;
             string shown = TruncateText(text, _subTextPaint, avail);
-            canvas.DrawText(shown, rect.Left + 10f, rect.MidY + 4f, _subTextPaint);
+            canvas.DrawText(L.T(shown), rect.Left + 10f, rect.MidY + 4f, _subTextPaint);
 
             if (focused) DrawJsCaret(canvas, text, rect, _jsCaret, false);
 
@@ -828,7 +828,7 @@ namespace NotchPeninsula
                 }
 
                 _subTextPaint.Color = on ? AccentText : _fgColor;
-                canvas.DrawText(TruncateText(def.Choices[i].Label, _subTextPaint, row.Width - 40f),
+                canvas.DrawText(L.T(TruncateText(def.Choices[i].Label, _subTextPaint, row.Width - 40f)),
                     row.Left + 12f, row.MidY + 4f, _subTextPaint);
 
                 if (on)
@@ -1082,7 +1082,7 @@ namespace NotchPeninsula
             float acc = 0f;
             for (int i = 0; i < count; i++)
             {
-                float w = _subTextPaint.MeasureText(text[from + i].ToString());
+                float w = _subTextPaint.MeasureText(L.T(text[from + i].ToString()));
                 if (acc + w / 2f > px) return from + i;
                 acc += w;
             }
@@ -1098,7 +1098,7 @@ namespace NotchPeninsula
 
             if (!multiline)
             {
-                cx += _subTextPaint.MeasureText(text[..Math.Clamp(caret, 0, text.Length)]);
+                cx += _subTextPaint.MeasureText(L.T(text[..Math.Clamp(caret, 0, text.Length)]));
                 cy = rect.MidY - 8f;
             }
             else
@@ -1110,7 +1110,7 @@ namespace NotchPeninsula
                     start += lines[line].Length + 1;
                     line++;
                 }
-                cx += _subTextPaint.MeasureText(lines[line][..Math.Clamp(caret - start, 0, lines[line].Length)]);
+                cx += _subTextPaint.MeasureText(L.T(lines[line][..Math.Clamp(caret - start, 0, lines[line].Length)]));
                 cy = rect.Top + 6f + line * JS_LINE_H;
             }
 
@@ -1348,7 +1348,7 @@ namespace NotchPeninsula
                 var row = JsItemRowRect(0);
                 DrawSettingsCard(canvas, row);
                 _subTextPaint.Color = SecondaryText;
-                canvas.DrawText("还没有条目，点下面「+ 新增」加一条。", row.Left + 14f, row.MidY + 4f, _subTextPaint);
+                canvas.DrawText(L.T("还没有条目，点下面「+ 新增」加一条。"), row.Left + 14f, row.MidY + 4f, _subTextPaint);
             }
 
             for (int i = 0; i < _jsListItems.Count; i++)
@@ -1362,13 +1362,13 @@ namespace NotchPeninsula
 
                 _uiTextPaint.Color = _fgColor;
                 _uiTextPaint.TextSize = 13f;
-                canvas.DrawText(TruncateText(caption, _uiTextPaint, row.Width - 200f), row.Left + 14f, row.Top + 18f, _uiTextPaint);
+                canvas.DrawText(L.T(TruncateText(caption, _uiTextPaint, row.Width - 200f)), row.Left + 14f, row.Top + 18f, _uiTextPaint);
                 _uiTextPaint.TextSize = 13.5f;
 
                 if (sub.Length > 0)
                 {
                     _subTextPaint.Color = SecondaryText;
-                    canvas.DrawText(TruncateText(sub, _subTextPaint, row.Width - 200f), row.Left + 14f, row.Top + 33f, _subTextPaint);
+                    canvas.DrawText(L.T(TruncateText(sub, _subTextPaint, row.Width - 200f)), row.Left + 14f, row.Top + 33f, _subTextPaint);
                 }
 
                 DrawJsPill(canvas, JsItemDeleteRect(row), "删除", danger: true);
@@ -1395,7 +1395,7 @@ namespace NotchPeninsula
                 _uiTextPaint.Color = _fgColor;
                 _uiTextPaint.TextSize = 13f;
                 string label = field.Label.Length > 0 ? field.Label : field.Key;
-                canvas.DrawText(TruncateText(label, _uiTextPaint, _jsItemLabelW - 8f),
+                canvas.DrawText(L.T(TruncateText(label, _uiTextPaint, _jsItemLabelW - 8f)),
                     card.Left + 14f, card.MidY + 4.5f, _uiTextPaint);
                 _uiTextPaint.TextSize = 13.5f;
 
@@ -1434,7 +1434,7 @@ namespace NotchPeninsula
                             if (string.Equals(v, value, StringComparison.OrdinalIgnoreCase)) { shown = l; break; }
                         DrawControlSurface(canvas, rect, _jsConfigHoveredRow == i, focused: focused);
                         _subTextPaint.Color = SecondaryText;
-                        canvas.DrawText(TruncateText(shown, _subTextPaint, rect.Width - 20f), rect.Left + 10f, rect.MidY + 4f, _subTextPaint);
+                        canvas.DrawText(L.T(TruncateText(shown, _subTextPaint, rect.Width - 20f)), rect.Left + 10f, rect.MidY + 4f, _subTextPaint);
                     }
                 }
                 else
@@ -1444,7 +1444,7 @@ namespace NotchPeninsula
                     string shownText = value.Length > 0 ? value : "—";
                     if (field.Unit.Length > 0 && value.Length > 0) shownText += " " + field.Unit;
                     string shown = TruncateText(shownText, _subTextPaint, rect.Width - 20f);
-                    canvas.DrawText(shown, rect.Left + 10f, rect.MidY + 4f, _subTextPaint);
+                    canvas.DrawText(L.T(shown), rect.Left + 10f, rect.MidY + 4f, _subTextPaint);
                     if (focused) DrawJsCaret(canvas, value, rect, _jsCaret, JsIsMultiline(field));
                     _subTextPaint.Color = SecondaryText;
                 }
@@ -1703,8 +1703,8 @@ namespace NotchPeninsula
 
                 _subTextPaint.Color = set[i] ? AccentText : SecondaryText;
                 _subTextPaint.TextSize = 11.5f;
-                float w = _subTextPaint.MeasureText(WeekdayLabels[i]);
-                canvas.DrawText(WeekdayLabels[i], cell.MidX - w / 2f, cell.MidY + 4f, _subTextPaint);
+                float w = _subTextPaint.MeasureText(L.T(WeekdayLabels[i]));
+                canvas.DrawText(L.T(WeekdayLabels[i]), cell.MidX - w / 2f, cell.MidY + 4f, _subTextPaint);
                 _subTextPaint.TextSize = 11.5f;
                 _subTextPaint.Color = SecondaryText;
             }
@@ -1771,7 +1771,7 @@ namespace NotchPeninsula
                 canvas.DrawRoundRect(cell, 6f, 6f, _dynamicFillPaint);
 
                 paint.Color = selected ? AccentText : SecondaryText;
-                canvas.DrawText(glyph, cell.MidX, cell.MidY + 5f, paint);
+                canvas.DrawText(L.T(glyph), cell.MidX, cell.MidY + 5f, paint);
             }
 
             paint.TextAlign = SKTextAlign.Left;

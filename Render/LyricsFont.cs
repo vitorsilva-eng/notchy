@@ -106,7 +106,7 @@ namespace NotchPeninsula
         {
             if (_widths.TryGetValue(text, out float w)) return w;
 
-            float width = paint.MeasureText(text);
+            float width = paint.MeasureText(L.T(text));
             if (_widthOrder.Count >= WidthCacheCap)
             {
                 var oldest = _widthOrder.Dequeue();

@@ -22,8 +22,8 @@ namespace NotchPeninsula
         {
             const float lineSpacing = 18f;
             SKRect titleInk = default, metadataInk = default;
-            _pluginTitlePaint.MeasureText(title.Length == 0 ? "插件" : title, ref titleInk);
-            _subTextPaint.MeasureText("版本 · 作者", ref metadataInk);
+            _pluginTitlePaint.MeasureText(L.T(title.Length == 0 ? "插件" : title), ref titleInk);
+            _subTextPaint.MeasureText(L.T("版本 · 作者"), ref metadataInk);
             float baseline = tile.MidY - (titleInk.Top + lineSpacing + metadataInk.Bottom) / 2f;
             return (baseline, baseline + lineSpacing);
         }

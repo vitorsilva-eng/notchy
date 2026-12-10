@@ -22,7 +22,7 @@ namespace NotchPeninsula
         private static float MeasureInkMidY(SKPaint paint, string text)
         {
             SKRect bounds = default;
-            paint.MeasureText(text, ref bounds);
+            paint.MeasureText(L.T(text), ref bounds);
             return bounds.MidY;
         }
 

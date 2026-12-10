@@ -107,8 +107,8 @@ namespace NotchPeninsula
             }
 
             _subTextPaint.TextSize = 12f;
-            float w = _subTextPaint.MeasureText(text);
-            canvas.DrawText(text, rect.MidX - w / 2f, rect.MidY + 4.2f, _subTextPaint);
+            float w = _subTextPaint.MeasureText(L.T(text));
+            canvas.DrawText(L.T(text), rect.MidX - w / 2f, rect.MidY + 4.2f, _subTextPaint);
             _subTextPaint.TextSize = 11.5f;
             _subTextPaint.Color = SecondaryText;
         }
@@ -133,7 +133,7 @@ namespace NotchPeninsula
                 var empty = new SKRect(JsLeft, JsListTop, JsRight, JsListTop + 82f);
                 DrawSettingsCard(canvas, empty);
                 _subTextPaint.Color = SecondaryText;
-                canvas.DrawText("还没有岛仔插件。点「导入」选一个 .islandpkg，或直接把包拖进来。",
+                canvas.DrawText(L.T("还没有岛仔插件。点「导入」选一个 .islandpkg，或直接把包拖进来。"),
                     JsLeft + 16f, JsListTop + 34f, _subTextPaint);
                 DrawJsDropOverlay(canvas);
                 DrawJsErrorModal(canvas);
@@ -146,7 +146,7 @@ namespace NotchPeninsula
             if (entries.Count > shown)
             {
                 _subTextPaint.Color = SecondaryText;
-                canvas.DrawText($"还有 {entries.Count - shown} 个未显示",
+                canvas.DrawText(L.T($"还有 {entries.Count - shown} 个未显示"),
                     JsLeft + 16f, JsCardRect(Math.Max(0, shown - 1)).Bottom + 16f, _subTextPaint);
             }
 
@@ -170,11 +170,11 @@ namespace NotchPeninsula
             float titleBaseline = titleCenterY - (titleMetrics.Ascent + titleMetrics.Descent) / 2f;
 
             _uiTextPaint.Color = _fgColor;
-            canvas.DrawText(title, JsLeft, titleBaseline, _uiTextPaint);
-            DrawInlineBadge(canvas, JsLeft + _uiTextPaint.MeasureText(title) + 8f, titleCenterY, "实验性");
+            canvas.DrawText(L.T(title), JsLeft, titleBaseline, _uiTextPaint);
+            DrawInlineBadge(canvas, JsLeft + _uiTextPaint.MeasureText(L.T(title)) + 8f, titleCenterY, "实验性");
 
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText($"针对岛仔插件的兼容层，拓宽插件系统能力 · 已安装 {entries.Count} · 启用 {enabled}",
+            canvas.DrawText(L.T($"针对岛仔插件的兼容层，拓宽插件系统能力 · 已安装 {entries.Count} · 启用 {enabled}"),
                 JsLeft, JsPageTop + 40f, _subTextPaint);
 
             for (int i = 0; i < JsActionButtons.Length; i++)
@@ -185,9 +185,9 @@ namespace NotchPeninsula
 
             var sw = JsGlobalSwitchRect;
             const string label = "总开关";
-            float labelW = _subTextPaint.MeasureText(label);
+            float labelW = _subTextPaint.MeasureText(L.T(label));
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText(label, sw.Left - 10f - labelW, sw.MidY + 4f, _subTextPaint);
+            canvas.DrawText(L.T(label), sw.Left - 10f - labelW, sw.MidY + 4f, _subTextPaint);
             DrawSettingsSwitch(canvas, sw, service.GlobalEnabled, false);
 
             if (_jsCompatHint.Length > 0)
@@ -206,7 +206,7 @@ namespace NotchPeninsula
 
             bool hasError = entry.Package.LoadError.Length > 0 || entry.LastError.Length > 0;
             _uiTextPaint.Color = entry.Enabled ? _fgColor : SecondaryText;
-            canvas.DrawText(TruncateText(entry.Name, _uiTextPaint, card.Width - 320f),
+            canvas.DrawText(L.T(TruncateText(entry.Name, _uiTextPaint, card.Width - 320f)),
                 card.Left + 16f, card.Top + 27f, _uiTextPaint);
 
             string state = entry.Package.LoadError.Length > 0 ? "加载失败"
@@ -217,7 +217,7 @@ namespace NotchPeninsula
             string version = entry.Package.Version.Length > 0 ? $"v{entry.Package.Version} · " : "";
 
             _subTextPaint.Color = hasError ? DangerText : SecondaryText;
-            canvas.DrawText(TruncateText(version + state, _subTextPaint, card.Width - 320f),
+            canvas.DrawText(L.T(TruncateText(version + state, _subTextPaint, card.Width - 320f)),
                 card.Left + 16f, card.Top + 47f, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
 
@@ -313,13 +313,13 @@ namespace NotchPeninsula
             _dynamicStrokePaint.StrokeWidth = 1.5f;
 
             const string dropHint = "松开鼠标以导入岛仔插件（.islandpkg / .zip）";
-            float hintW = _uiTextPaint.MeasureText(dropHint);
+            float hintW = _uiTextPaint.MeasureText(L.T(dropHint));
             float hintX = zone.MidX - hintW / 2f;
             float hintY = zone.MidY + 5f;
             _dynamicFillPaint.Color = AccentFill(false);
             canvas.DrawRoundRect(new SKRect(hintX - 14, hintY - 22, hintX + hintW + 14, hintY + 10), 6, 6, _dynamicFillPaint);
             _uiTextPaint.Color = OnAccent;
-            canvas.DrawText(dropHint, hintX, hintY, _uiTextPaint);
+            canvas.DrawText(L.T(dropHint), hintX, hintY, _uiTextPaint);
             _uiTextPaint.Color = _fgColor;
         }
 
@@ -379,7 +379,7 @@ namespace NotchPeninsula
             canvas.DrawRoundRect(card, 12f, 12f, _dynamicFillPaint);
 
             _uiTextPaint.Color = DangerText;
-            canvas.DrawText(_jsErrorTitle, card.Left + 20f, card.Top + 34f, _uiTextPaint);
+            canvas.DrawText(L.T(_jsErrorTitle), card.Left + 20f, card.Top + 34f, _uiTextPaint);
 
             // 报错正文按宽度折行：JS 的异常消息经常一整行长句，硬画会被卡片裁掉
             _subTextPaint.Color = SecondaryText;
@@ -388,7 +388,7 @@ namespace NotchPeninsula
             foreach (string line in WrapJsText(_jsErrorBody, _subTextPaint, card.Width - 40f))
             {
                 if (y > bottom) break;
-                canvas.DrawText(line, card.Left + 20f, y, _subTextPaint);
+                canvas.DrawText(L.T(line), card.Left + 20f, y, _subTextPaint);
                 y += 18f;
             }
 
@@ -411,10 +411,10 @@ namespace NotchPeninsula
                 while (rest.Length > 0 && guard++ < 40)
                 {
                     int take = rest.Length;
-                    if (paint.MeasureText(rest) > maxWidth)
+                    if (paint.MeasureText(L.T(rest)) > maxWidth)
                     {
                         take = 1;
-                        while (take < rest.Length && paint.MeasureText(rest[..(take + 1)]) <= maxWidth) take++;
+                        while (take < rest.Length && paint.MeasureText(L.T(rest[..(take + 1)])) <= maxWidth) take++;
                         int space = rest.LastIndexOf(' ', Math.Min(take, rest.Length - 1));
                         if (space > take / 2) take = space;
                     }
@@ -498,11 +498,11 @@ namespace NotchPeninsula
             canvas.DrawRoundRect(card, 12f, 12f, _dynamicFillPaint);
 
             _uiTextPaint.Color = _fgColor;
-            canvas.DrawText("删除插件？", card.Left + 20f, card.Top + 36f, _uiTextPaint);
+            canvas.DrawText(L.T("删除插件？"), card.Left + 20f, card.Top + 36f, _uiTextPaint);
 
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText($"「{name}」的包文件会从插件目录彻底删除，", card.Left + 20f, card.Top + 64f, _subTextPaint);
-            canvas.DrawText("它的设置和运行数据也会一起清掉，无法撤销。", card.Left + 20f, card.Top + 84f, _subTextPaint);
+            canvas.DrawText(L.T($"「{name}」的包文件会从插件目录彻底删除，"), card.Left + 20f, card.Top + 64f, _subTextPaint);
+            canvas.DrawText(L.T("它的设置和运行数据也会一起清掉，无法撤销。"), card.Left + 20f, card.Top + 84f, _subTextPaint);
 
             DrawJsPill(canvas, JsConfirmCancelRect, "取消", hovered: _jsConfirmHoverCancel);
 
@@ -511,8 +511,8 @@ namespace NotchPeninsula
             canvas.DrawRoundRect(del, del.Height / 2f, del.Height / 2f, _dynamicFillPaint);
             _subTextPaint.Color = SKColors.White;
             _subTextPaint.TextSize = 12f;
-            float tw = _subTextPaint.MeasureText("删除");
-            canvas.DrawText("删除", del.MidX - tw / 2f, del.MidY + 4.2f, _subTextPaint);
+            float tw = _subTextPaint.MeasureText(L.T("删除"));
+            canvas.DrawText(L.T("删除"), del.MidX - tw / 2f, del.MidY + 4.2f, _subTextPaint);
             _subTextPaint.TextSize = 11.5f;
             _subTextPaint.Color = SecondaryText;
         }

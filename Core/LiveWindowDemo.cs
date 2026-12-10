@@ -219,8 +219,8 @@ internal static class LiveWindowDemo
                 BodyPaint.Typeface = FontConfig.Normal;
                 BodyPaint.Color = theme.SubTextColor;
                 BodyPaint.TextSize = 11f;
-                canvas.DrawText("内置实况窗演示 · 下载进度 0→100 循环", x, rect.Top + 62f, BodyPaint);
-                canvas.DrawText("右键气泡可再次收起 · 本页只做展示", x, rect.Top + 82f, BodyPaint);
+                canvas.DrawText(L.T("内置实况窗演示 · 下载进度 0→100 循环"), x, rect.Top + 62f, BodyPaint);
+                canvas.DrawText(L.T("右键气泡可再次收起 · 本页只做展示"), x, rect.Top + 82f, BodyPaint);
 
                 float p = -1f;
                 var source = Source;
@@ -245,7 +245,7 @@ internal static class LiveWindowDemo
                 PercentPaint.Typeface = FontConfig.SemiBold;
                 PercentPaint.Color = theme.TextColor;
                 PercentPaint.TextSize = 11f;
-                canvas.DrawText(_percentText, x + w, rect.Top + 90f, PercentPaint);
+                canvas.DrawText(L.T(_percentText), x + w, rect.Top + 90f, PercentPaint);
 
                 var button = CloseButtonRect(rect);
                 ButtonBgPaint.Color = theme.TextColor.WithAlpha(26);
@@ -253,7 +253,7 @@ internal static class LiveWindowDemo
                 ButtonTextPaint.Typeface = FontConfig.Normal;
                 ButtonTextPaint.Color = theme.SubTextColor;
                 ButtonTextPaint.TextSize = 10.5f;
-                canvas.DrawText("关闭", button.MidX, button.MidY + 3.6f, ButtonTextPaint);
+                canvas.DrawText(L.T("关闭"), button.MidX, button.MidY + 3.6f, ButtonTextPaint);
             }
             catch (Exception ex)
             {

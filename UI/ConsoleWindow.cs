@@ -449,7 +449,7 @@ namespace NotchPeninsula
         {
             float widest = 0f;
             foreach (int percent in ToastSoundConfig.VolumeOptions)
-                widest = MathF.Max(widest, _dropdownMeasurePaint.MeasureText($"{percent}%"));
+                widest = MathF.Max(widest, _dropdownMeasurePaint.MeasureText(L.T($"{percent}%")));
             return MathF.Ceiling(DROPDOWN_TEXT_PAD_L + widest + DROPDOWN_CHEVRON_AREA + DROPDOWN_TEXT_ROOM);
         }
 
@@ -479,8 +479,8 @@ namespace NotchPeninsula
         {
             // 命中区比图标本身大一圈，好点
             const float pad = 3f;
-            float left = CONTENT_TEXT_X + _uiTextPaint.MeasureText(MspCardTitle) + BADGE_GAP_X
-                + _badgeTextPaint.MeasureText(MspBadgeText) + BADGE_PAD_X * 2f + MSP_WIKI_GAP;
+            float left = CONTENT_TEXT_X + _uiTextPaint.MeasureText(L.T(MspCardTitle)) + BADGE_GAP_X
+                + _badgeTextPaint.MeasureText(L.T(MspBadgeText)) + BADGE_PAD_X * 2f + MSP_WIKI_GAP;
             float cy = MspRowInkMidY;
             return SKRect.Create(left, cy - MSP_WIKI_ICON / 2f - pad,
                 MSP_WIKI_ICON + pad * 2f, MSP_WIKI_ICON + pad * 2f);
@@ -2195,7 +2195,7 @@ namespace NotchPeninsula
                 textX += TitleBarIconSize + 8f;
             }
 
-            canvas.DrawText(_appTitleWithVersion, textX, TitleBarCenterY - _titleTextInkMidY, _titleTextPaint);
+            canvas.DrawText(L.T(_appTitleWithVersion), textX, TitleBarCenterY - _titleTextInkMidY, _titleTextPaint);
 
             if (_minHovered) canvas.DrawRect(WIDTH - 92, 0, 46, TITLE_BAR_HEIGHT, _hoverMinPaint);
             if (_closeHovered) canvas.DrawRect(WIDTH - 46, 0, 46, TITLE_BAR_HEIGHT, _hoverClosePaint);

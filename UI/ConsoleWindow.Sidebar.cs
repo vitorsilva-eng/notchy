@@ -109,7 +109,7 @@ namespace NotchPeninsula
         {
             SidebarIconPaint.Color = _fgColor;
             var metrics = SidebarIconPaint.FontMetrics;
-            canvas.DrawText(glyph, x, centerY - (metrics.Ascent + metrics.Descent) / 2, SidebarIconPaint);
+            canvas.DrawText(L.T(glyph), x, centerY - (metrics.Ascent + metrics.Descent) / 2, SidebarIconPaint);
         }
 
         private void DrawSidebarToggle(SKCanvas canvas)
@@ -120,7 +120,7 @@ namespace NotchPeninsula
                 canvas.DrawRoundRect(SidebarToggleRect, 4, 4, _dynamicFillPaint);
             }
             SidebarIconPaint.Color = _fgColor;
-            canvas.DrawText(SidebarToggleGlyph, SidebarToggleRect.MidX,
+            canvas.DrawText(L.T(SidebarToggleGlyph), SidebarToggleRect.MidX,
                 TitleBarCenterY - SidebarToggleInkMidY, SidebarIconPaint);
         }
 
@@ -140,10 +140,10 @@ namespace NotchPeninsula
                 : _hoveredTab >= 0 ? TITLE_BAR_HEIGHT + TabRowY(_hoveredTab) + TAB_ROW_H / 2
                 : (_cacheCleanHovered ? CACHE_BTN_Y : EXPORT_BTN_Y) + EXPORT_BTN_H / 2;
             float x = _sidebarToggleHovered ? SidebarToggleRect.Right + 4 : SidebarWidth - 2;
-            var bounds = new SKRect(x, centerY - 14, x + _uiTextPaint.MeasureText(text) + 20, centerY + 14);
+            var bounds = new SKRect(x, centerY - 14, x + _uiTextPaint.MeasureText(L.T(text)) + 20, centerY + 14);
             canvas.DrawRoundRect(bounds, 4, 4, _menuBg);
             canvas.DrawRoundRect(bounds, 4, 4, _menuBorder);
-            canvas.DrawText(text, x + 10, centerY + 5, _uiTextPaint);
+            canvas.DrawText(L.T(text), x + 10, centerY + 5, _uiTextPaint);
         }
     }
 }

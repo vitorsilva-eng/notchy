@@ -23,6 +23,13 @@ Host changes are kept small so upstream can still be merged (see PLAN.md §4.3).
   off, the market tab shows a message instead of fetching, and install, rating and the "open
   marketplace" link do nothing. Local plugins still install through Import (.dll / .zip) or by
   copying into `plugins\`.
+- **Portuguese UI (pt-BR).** Translation happens at draw time: every `DrawText` / `MeasureText`
+  call passes its text through `L.T()` (`Core/Localization.cs`), which looks it up in
+  `data/i18n/pt-BR.json` (original Chinese text → Portuguese, with `{0}` templates for
+  interpolated strings). The literals themselves are untouched, because many of them are also
+  used as data (process names, Windows toast text matching, stored settings). 624 entries cover
+  the settings window, onboarding, tray menu and island texts; log messages stay in Chinese.
+  Set `HKCU\SOFTWARE\Notchy\Language = zh` to see the original UI.
 - **Not changed yet** (see "Network calls" below).
 
 ## Network calls made by the upstream code (review pending)

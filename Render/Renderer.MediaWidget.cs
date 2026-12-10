@@ -99,7 +99,7 @@ namespace NotchPeninsula
             _titleMarqueeTick = now;
             if (dt > 0d) _titleMarqueeOffset += (float)(dt * TITLE_MARQUEE_SPEED);
 
-            float gap = Math.Max(_titlePaint.MeasureText(TITLE_MARQUEE_GAP), 16f);
+            float gap = Math.Max(_titlePaint.MeasureText(L.T(TITLE_MARQUEE_GAP)), 16f);
             float period = titleWidth + gap;
             if (period <= 0f) return 0f;
             _titleMarqueeOffset %= period;
@@ -354,7 +354,7 @@ namespace NotchPeninsula
                 try
                 {
                     // 两段就够：标题宽 + 空格间隔 = period ≥ 可视宽度，第二段正好在滚完时接上。
-                    float gap = Math.Max(_titlePaint.MeasureText(TITLE_MARQUEE_GAP), 16f);
+                    float gap = Math.Max(_titlePaint.MeasureText(L.T(TITLE_MARQUEE_GAP)), 16f);
                     float period = titleWidth + gap;
                     float x = textStartX - titleScroll;
                     DrawKaraoke(canvas, title, x, titleBaseline, _titlePaint, alpha, 0f, false);

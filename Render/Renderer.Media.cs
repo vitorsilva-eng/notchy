@@ -246,7 +246,7 @@ namespace NotchPeninsula
             float baseline = track.MidY + 3.5f;
             string elapsed = media.TimelineElapsed, remaining = media.TimelineRemaining;
             DrawToneText(canvas, elapsed, left + MediaPanelInset, baseline, _tlTextPaint, alpha);
-            DrawToneText(canvas, remaining, right - MediaPanelInset - _tlTextPaint.MeasureText(remaining), baseline, _tlTextPaint, alpha);
+            DrawToneText(canvas, remaining, right - MediaPanelInset - _tlTextPaint.MeasureText(L.T(remaining)), baseline, _tlTextPaint, alpha);
 
             const float radius = 2.5f;
             _barBgPaint.Color = ToneColor(track, (byte)(alpha * 0.23f));
@@ -310,7 +310,7 @@ namespace NotchPeninsula
                 {
                     paint.Typeface = run.Type;
                     paint.Color = paint.Color.WithAlpha(targetAlpha);
-                    canvas.DrawText(run.Text, x + run.X, y, paint);
+                    canvas.DrawText(L.T(run.Text), x + run.X, y, paint);
                 }
                 paint.Typeface = baseTypeface;
                 paint.Color = paint.Color.WithAlpha(targetAlpha);
@@ -323,7 +323,7 @@ namespace NotchPeninsula
             {
                 paint.Typeface = run.Type;
                 paint.Color = paint.Color.WithAlpha((byte)(targetAlpha * 0.55f));
-                canvas.DrawText(run.Text, x + run.X, y, paint);
+                canvas.DrawText(L.T(run.Text), x + run.X, y, paint);
             }
 
             // 2. 算出现在应该亮起到多宽
@@ -337,7 +337,7 @@ namespace NotchPeninsula
             foreach (var run in runs)
             {
                 paint.Typeface = run.Type;
-                canvas.DrawText(run.Text, x + run.X, y, paint);
+                canvas.DrawText(L.T(run.Text), x + run.X, y, paint);
             }
             canvas.Restore();
 
@@ -354,14 +354,14 @@ namespace NotchPeninsula
             float mainY = twoLines ? y - LYRIC_TRANS_LINE_STEP * 0.5f : y;
 
             // 展开态歌词横向滚动：把「正在唱的位置」对到可视区左侧 40%，滚到底就停（逐字没走完也不再滚）。
-            float mainScroll = LyricScrollOffset(paint.MeasureText(text), viewWidth, progress);
+            float mainScroll = LyricScrollOffset(paint.MeasureText(L.T(text)), viewWidth, progress);
 
             // 翻译：不跟逐字锚点，就按行进度「匀速」从 0 滚到底（到底即停）——
             // 它比主歌词短，跟着 40% 锚点走会显得乱跳，匀速更稳。
             float transScroll = 0f;
             if (twoLines)
             {
-                float transScreenW = paint.MeasureText(translation) * LYRIC_TRANS_SCALE;
+                float transScreenW = paint.MeasureText(L.T(translation)) * LYRIC_TRANS_SCALE;
                 if (viewWidth > 1f && transScreenW > viewWidth + 0.5f)
                     transScroll = MathF.Round((transScreenW - viewWidth) * Math.Clamp(progress, 0f, 1f));
             }
@@ -733,8 +733,8 @@ namespace NotchPeninsula
             _lastMinute = now.Minute;
             _cachedTimeStr = now.ToString("HH:mm"); // 00:00 24小时制
             _cachedDateStr = now.ToString("MM/dd"); // 月/日 格式
-            _cachedTimeWidth = _timePaint.MeasureText(_cachedTimeStr);
-            _cachedDateWidth = _datePaint.MeasureText(_cachedDateStr);
+            _cachedTimeWidth = _timePaint.MeasureText(L.T(_cachedTimeStr));
+            _cachedDateWidth = _datePaint.MeasureText(L.T(_cachedDateStr));
         }
         }
 

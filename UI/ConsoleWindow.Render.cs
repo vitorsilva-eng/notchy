@@ -26,7 +26,7 @@ namespace NotchPeninsula
             string text = MarketUpdateCount > 9 ? "9+" : MarketUpdateCount.ToString();
             const float badgeH = 13f;
             _dynamicTextPaint.TextSize = 9.5f;
-            float tw = _dynamicTextPaint.MeasureText(text);
+            float tw = _dynamicTextPaint.MeasureText(L.T(text));
             float w = Math.Max(tw + 8f, badgeH);
             float right = TabButtonRight - 8f;
             float centerY = rowTop + 24f - TEXT_INK_MID_OFFSET;
@@ -39,7 +39,7 @@ namespace NotchPeninsula
 
             _dynamicTextPaint.Color = new SKColor(255, 255, 255, (byte)(255 * badgeAlpha));
             _dynamicTextPaint.TextAlign = SKTextAlign.Center;
-            canvas.DrawText(text, r.MidX, r.MidY - MeasureInkMidY(_dynamicTextPaint, text), _dynamicTextPaint);
+            canvas.DrawText(L.T(text), r.MidX, r.MidY - MeasureInkMidY(_dynamicTextPaint, text), _dynamicTextPaint);
 
             // 共用画笔复位：侧栏后面还有别的文字要画
             _dynamicTextPaint.TextAlign = SKTextAlign.Left;
@@ -134,7 +134,7 @@ namespace NotchPeninsula
             {
                 float titleBaseline = TITLE_BAR_HEIGHT + yOffset
                     + (sub.Length > 0 ? ROW_TEXT_BASELINE : ROW_TEXT_BASELINE_SINGLE);
-                float badgeLeft = left + 16f + _uiTextPaint.MeasureText(title) + BADGE_GAP_X;
+                float badgeLeft = left + 16f + _uiTextPaint.MeasureText(L.T(title)) + BADGE_GAP_X;
                 DrawInlineBadge(canvas, badgeLeft, titleBaseline - TEXT_INK_MID_OFFSET, badge!);
             }
         }
@@ -143,7 +143,7 @@ namespace NotchPeninsula
         // 不用红色 —— 红在这套界面里是「错误 / 失效」的语义，实验性是「留意一下」。
         private void DrawInlineBadge(SKCanvas canvas, float left, float centerY, string text)
         {
-            float w = _badgeTextPaint.MeasureText(text) + BADGE_PAD_X * 2f;
+            float w = _badgeTextPaint.MeasureText(L.T(text)) + BADGE_PAD_X * 2f;
             float top = centerY - BADGE_H / 2f;
             var rect = new SKRect(left, top, left + w, top + BADGE_H);
 
@@ -154,7 +154,7 @@ namespace NotchPeninsula
             _badgeTextPaint.Color = JsCompatTagColor;
             var fm = _badgeTextPaint.FontMetrics;
             float baseline = rect.MidY - (fm.Ascent + fm.Descent) / 2f;
-            canvas.DrawText(text, rect.Left + BADGE_PAD_X, baseline, _badgeTextPaint);
+            canvas.DrawText(L.T(text), rect.Left + BADGE_PAD_X, baseline, _badgeTextPaint);
         }
 
         // 外链小图标：方框里一枚指向右上的短箭头（MSP 卡片标签后面那枚）。
@@ -200,8 +200,8 @@ namespace NotchPeninsula
             float introTop = TITLE_BAR_HEIGHT + CARD_TOP_Y;
             var introRect = new SKRect(CONTENT_L, introTop, LeftColumnRight, introTop + LW_INTRO_CARD_H);
             DrawSettingsCard(canvas, introRect);
-            canvas.DrawText("实况窗管理", CONTENT_TEXT_X, introTop + 26, _uiTextPaint);
-            canvas.DrawText(TruncateText("控制哪些插件可以使用左侧实况窗；关闭后内容只留在主岛。", _subTextPaint, LeftColumnRight - CONTENT_TEXT_X - 16),
+            canvas.DrawText(L.T("实况窗管理"), CONTENT_TEXT_X, introTop + 26, _uiTextPaint);
+            canvas.DrawText(L.T(TruncateText("控制哪些插件可以使用左侧实况窗；关闭后内容只留在主岛。", _subTextPaint, LeftColumnRight - CONTENT_TEXT_X - 16)),
                 CONTENT_TEXT_X, introTop + 48, _subTextPaint);
 
             // ── 媒体：状态跟随「媒体设置」，这里只给蓝字入口 ──
@@ -213,16 +213,16 @@ namespace NotchPeninsula
                 _dynamicFillPaint.Color = Overlay(12);
                 canvas.DrawRoundRect(mediaRect, 6, 6, _dynamicFillPaint);
             }
-            canvas.DrawText("媒体", CONTENT_TEXT_X, mediaTop + 25, _uiTextPaint);
-            canvas.DrawText(MediaLiveWindowController.IsEnabled ? "已启用（跟随「媒体设置」）" : "默认关闭（在「媒体设置」里开启）",
+            canvas.DrawText(L.T("媒体"), CONTENT_TEXT_X, mediaTop + 25, _uiTextPaint);
+            canvas.DrawText(L.T(MediaLiveWindowController.IsEnabled ? "已启用（跟随「媒体设置」）" : "默认关闭（在「媒体设置」里开启）"),
                 CONTENT_TEXT_X, mediaTop + 44, _subTextPaint);
-            canvas.DrawText("待机模式不支持实况窗：媒体会留在岛内显示。",
+            canvas.DrawText(L.T("待机模式不支持实况窗：媒体会留在岛内显示。"),
                 CONTENT_TEXT_X, mediaTop + 62, _subTextPaint);
 
             string hint = "去「媒体设置」修改";
-            float hintW = _subTextPaint.MeasureText(hint);
+            float hintW = _subTextPaint.MeasureText(L.T(hint));
             _subTextPaint.Color = AccentText;
-            canvas.DrawText(hint, LeftColumnRight - 16f - hintW, mediaTop + 25, _subTextPaint);
+            canvas.DrawText(L.T(hint), LeftColumnRight - 16f - hintW, mediaTop + 25, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
 
             // ── 插件：逐个开关 ──
@@ -231,11 +231,11 @@ namespace NotchPeninsula
             float cardTop = LiveWindowPluginCardTop;
             var cardRect = new SKRect(RightColumnLeft, cardTop, WIDTH - CONTENT_RM, GetLiveWindowCardBottom(visible));
             DrawSettingsCard(canvas, cardRect);
-            canvas.DrawText("插件", RightColumnText, cardTop + 23, _uiTextPaint);
+            canvas.DrawText(L.T("插件"), RightColumnText, cardTop + 23, _uiTextPaint);
 
             if (owners.Count == 0)
             {
-                canvas.DrawText("暂无插件上报实况窗", RightColumnText, LiveWindowPluginRowTop + 25, _subTextPaint);
+                canvas.DrawText(L.T("暂无插件上报实况窗"), RightColumnText, LiveWindowPluginRowTop + 25, _subTextPaint);
                 return;
             }
 
@@ -258,7 +258,7 @@ namespace NotchPeninsula
                 string name = PluginManager.Instance.Host.GetPluginDisplayName(owner);
                 float maxNameW = WIDTH - CONTENT_RM - 16f - tW - 14f - RightColumnText;
                 _uiTextPaint.Color = allowed ? _fgColor : Neutral(100);
-                canvas.DrawText(TruncateText(name, _uiTextPaint, maxNameW), RightColumnText, baseline, _uiTextPaint);
+                canvas.DrawText(L.T(TruncateText(name, _uiTextPaint, maxNameW)), RightColumnText, baseline, _uiTextPaint);
                 _uiTextPaint.Color = _fgColor;
 
                 bool on = LiveWindowHost.IsOwnerEnabled(owner);
@@ -278,7 +278,7 @@ namespace NotchPeninsula
                 + (sub.Length > 0 ? ROW_TEXT_BASELINE : ROW_TEXT_BASELINE_SINGLE);
 
             _uiTextPaint.Color = disabled ? Neutral(100) : _fgColor;
-            canvas.DrawText(title, labelX, titleBaseline, _uiTextPaint);
+            canvas.DrawText(L.T(title), labelX, titleBaseline, _uiTextPaint);
             _uiTextPaint.Color = _fgColor;
 
             if (sub.Length > 0)
@@ -287,7 +287,7 @@ namespace NotchPeninsula
                 string description = cardRight.HasValue
                     ? TruncateText(sub, _subTextPaint, cardRight.Value - labelX - 70)
                     : sub;
-                canvas.DrawText(description, labelX, titleBaseline + ROW_SUB_OFFSET, _subTextPaint);
+                canvas.DrawText(L.T(description), labelX, titleBaseline + ROW_SUB_OFFSET, _subTextPaint);
                 _subTextPaint.Color = SecondaryText;
             }
 
@@ -306,7 +306,7 @@ namespace NotchPeninsula
                 _subTextPaint.TextSize = 12f;
                 _subTextPaint.Color = disabled ? Neutral(90) : AccentText;
                 float hintRight = tX - 6f;
-                canvas.DrawText(rightHint, hintRight - _subTextPaint.MeasureText(rightHint), titleBaseline, _subTextPaint);
+                canvas.DrawText(L.T(rightHint), hintRight - _subTextPaint.MeasureText(L.T(rightHint)), titleBaseline, _subTextPaint);
                 _subTextPaint.TextSize = prevSize;
                 _subTextPaint.Color = prevColor;
             }
@@ -333,7 +333,7 @@ namespace NotchPeninsula
             if (!fitLabels) return;
 
             float maxLabel = 0f;
-            for (int i = 0; i < n; i++) maxLabel = MathF.Max(maxLabel, _uiTextPaint.MeasureText(labels[i]));
+            for (int i = 0; i < n; i++) maxLabel = MathF.Max(maxLabel, _uiTextPaint.MeasureText(L.T(labels[i])));
             float usable = segW - 2f * SEG_TEXT_PAD_X;
 
             // 每格放不下最长标签时才缩字号兜底（下限 9px，与旧逻辑一致）
@@ -538,15 +538,15 @@ namespace NotchPeninsula
             DrawSettingsCheckBox(canvas, box, isShown, hoverP > 0.5f, enabled);
 
             string tag = isBuiltin ? "内置" : isJsCompat ? "JS" : "";
-            float tagW = tag.Length > 0 ? _subTextPaint.MeasureText(tag) + 14f : 0f;
+            float tagW = tag.Length > 0 ? _subTextPaint.MeasureText(L.T(tag)) + 14f : 0f;
             float textX = box.Right + 10f;
             string shownName = TruncateText(name, _uiTextPaint, DISPLAY_DRAG_X - 12f - textX - tagW);
             _uiTextPaint.Color = !enabled ? Neutral(100) : isShown ? _fgColor : SecondaryText;
-            canvas.DrawText(shownName, textX, y + 20.5f, _uiTextPaint);
+            canvas.DrawText(L.T(shownName), textX, y + 20.5f, _uiTextPaint);
             _uiTextPaint.Color = _fgColor;
 
             if (tag.Length > 0)
-                DrawBuiltinTag(canvas, textX + _uiTextPaint.MeasureText(shownName) + 8f, y + 7f, enabled,
+                DrawBuiltinTag(canvas, textX + _uiTextPaint.MeasureText(L.T(shownName)) + 8f, y + 7f, enabled,
                     tag, isBuiltin ? AccentText : JsCompatTagColor);
 
             float cy = y + DISPLAY_ITEM_H / 2f;
@@ -616,7 +616,7 @@ namespace NotchPeninsula
                         (byte)Math.Clamp(baseColor.Alpha * labelAlpha, 0f, 255f));
                     canvas.Save();
                     canvas.ClipRect(new SKRect(0f, top - 1f, MathF.Max(0f, SidebarWidth - 2f), top + TAB_ROW_H + 1f));
-                    canvas.DrawText(SidebarLabels[tab], 54, top + 24, _uiTextPaint);
+                    canvas.DrawText(L.T(SidebarLabels[tab]), 54, top + 24, _uiTextPaint);
 
                     canvas.Restore();
                     _uiTextPaint.Color = baseColor;
@@ -649,7 +649,7 @@ namespace NotchPeninsula
                 _dynamicTextPaint.Color = _cacheCleanHint.Length > 0
                     ? (_cacheCleanFailed ? new SKColor(200, 80, 80) : new SKColor(110, 180, 130))
                     : new SKColor(200, 80, 80);
-                canvas.DrawText(TruncateText(hint, _dynamicTextPaint, TabButtonRight - EXPORT_BTN_X),
+                canvas.DrawText(L.T(TruncateText(hint, _dynamicTextPaint, TabButtonRight - EXPORT_BTN_X)),
                     EXPORT_BTN_X, CACHE_BTN_Y - 8f, _dynamicTextPaint);
             }
 
@@ -673,7 +673,7 @@ namespace NotchPeninsula
             {
                 SidebarIconPaint.Color = new SKColor(_fgColor.Red, _fgColor.Green, _fgColor.Blue, (byte)(255 * p));
                 var iconMetrics = SidebarIconPaint.FontMetrics;
-                canvas.DrawText(y == CACHE_BTN_Y ? "\uE74D" : "\uE898", rect.MidX,
+                canvas.DrawText(L.T(y == CACHE_BTN_Y ? "\uE74D" : "\uE898"), rect.MidX,
                     rect.MidY - (iconMetrics.Ascent + iconMetrics.Descent) / 2f, SidebarIconPaint);
             }
 
@@ -684,7 +684,7 @@ namespace NotchPeninsula
                 var labelColor = hovered ? new SKColor(0, 140, 240) : Neutral(200);
                 _dynamicTextPaint.Color = new SKColor(labelColor.Red, labelColor.Green, labelColor.Blue,
                     (byte)Math.Clamp(255f * labelAlpha, 0f, 255f));
-                canvas.DrawText(label, x + w / 2f, y + h / 2f + 4.5f, _dynamicTextPaint);
+                canvas.DrawText(L.T(label), x + w / 2f, y + h / 2f + 4.5f, _dynamicTextPaint);
                 _dynamicTextPaint.TextAlign = SKTextAlign.Left;
             }
         }
@@ -711,14 +711,14 @@ namespace NotchPeninsula
 
             canvas.DrawLine(RightColumnText, TITLE_BAR_HEIGHT + TOAST_SEP_Y, WIDTH - CONTENT_TEXT_RM, TITLE_BAR_HEIGHT + TOAST_SEP_Y, _separatorPaint);
 
-            canvas.DrawText("消息通知内容", RightColumnText, TITLE_BAR_HEIGHT + TOAST_ROW2_TITLE_Y, _uiTextPaint);
+            canvas.DrawText(L.T("消息通知内容"), RightColumnText, TITLE_BAR_HEIGHT + TOAST_ROW2_TITLE_Y, _uiTextPaint);
             string toastModeDesc = _selectedToastModeIndex switch
             {
                 2 => "完整显示应用名、发送者与消息主体",
                 1 => "右侧展示“现在”与应用名",
                 _ => "仅显示发送者与消息主体"
             };
-            canvas.DrawText(toastModeDesc, RightColumnText, TITLE_BAR_HEIGHT + TOAST_ROW2_DESC_Y, _subTextPaint);
+            canvas.DrawText(L.T(toastModeDesc), RightColumnText, TITLE_BAR_HEIGHT + TOAST_ROW2_DESC_Y, _subTextPaint);
 
             DrawDropdownBox(canvas, TOAST_MODE_CTRL_X, TITLE_BAR_HEIGHT + TOAST_MODE_ROW_Y, TOAST_MODE_CTRL_W, TOAST_MODE_ROW_H,
                 _toastModeOptions[_selectedToastModeIndex], _toastModeDropdownHovered, enabled: true,
@@ -761,12 +761,12 @@ namespace NotchPeninsula
 
             var fontCard = new SKRect(CONTENT_L, TITLE_BAR_HEIGHT + FONT_CARD_Y, LeftColumnRight, TITLE_BAR_HEIGHT + FONT_CARD_Y + TOGGLE_CARD_H);
             DrawSettingsCard(canvas, fontCard);
-            canvas.DrawText("切换灵动岛字体", CONTENT_TEXT_X, TITLE_BAR_HEIGHT + FONT_CARD_Y + ROW_TEXT_BASELINE, _uiTextPaint);
+            canvas.DrawText(L.T("切换灵动岛字体"), CONTENT_TEXT_X, TITLE_BAR_HEIGHT + FONT_CARD_Y + ROW_TEXT_BASELINE, _uiTextPaint);
 
             bool fontError = _fontHint.Length > 0;
             string fontSub = fontError ? _fontHint : $"当前：{FontConfig.DisplayName}";
             _subTextPaint.Color = fontError ? DangerText : SecondaryText;
-            canvas.DrawText(TruncateText(fontSub, _subTextPaint, FONT_PICK_X - CONTENT_TEXT_X - 8), CONTENT_TEXT_X,
+            canvas.DrawText(L.T(TruncateText(fontSub, _subTextPaint, FONT_PICK_X - CONTENT_TEXT_X - 8)), CONTENT_TEXT_X,
                 TITLE_BAR_HEIGHT + FONT_CARD_Y + ROW_TEXT_BASELINE + ROW_SUB_OFFSET, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
 
@@ -787,13 +787,13 @@ namespace NotchPeninsula
             var rect = new SKRect(x, y, x + w, y + h);
             DrawControlSurface(canvas, rect, hovered, enabled, focused: open);
 
-            float tagW = builtinTag ? _subTextPaint.MeasureText("内置") + 14f : 0f;
+            float tagW = builtinTag ? _subTextPaint.MeasureText(L.T("内置")) + 14f : 0f;
             // 右侧状态字（如「加载失败」）占「内置」胶囊那一格：正文按剩余宽度截断，不会压到它。
-            float warnW = warn != null ? _subTextPaint.MeasureText(warn) + 6f : 0f;
+            float warnW = warn != null ? _subTextPaint.MeasureText(L.T(warn)) + 6f : 0f;
             float textLimit = w - DROPDOWN_TEXT_PAD_L - DROPDOWN_CHEVRON_AREA
                 - (tagW > 0f ? tagW + 8f : 0f) - warnW;
             _uiTextPaint.Color = enabled ? _fgColor : DisabledText;
-            canvas.DrawText(TruncateText(text, _uiTextPaint, textLimit),
+            canvas.DrawText(L.T(TruncateText(text, _uiTextPaint, textLimit)),
                 rect.Left + DROPDOWN_TEXT_PAD_L, rect.Top + h / 2f + 5f, _uiTextPaint);
             _uiTextPaint.Color = _fgColor;
 
@@ -806,7 +806,7 @@ namespace NotchPeninsula
                 _subTextPaint.Color = DangerText;
                 float warnRight = rect.Right - DROPDOWN_CHEVRON_AREA - 2f;
                 // 基线跟正文对齐（12px 压在 13px 的同一基线上，底部齐平不显飘）
-                canvas.DrawText(warn, warnRight - _subTextPaint.MeasureText(warn),
+                canvas.DrawText(L.T(warn), warnRight - _subTextPaint.MeasureText(L.T(warn)),
                     rect.Top + h / 2f + 5f, _subTextPaint);
                 _subTextPaint.Color = prevColor;
             }
@@ -827,13 +827,13 @@ namespace NotchPeninsula
         private float DrawBuiltinTag(SKCanvas canvas, float x, float top, bool enabled = true,
             string tag = "内置", SKColor? color = null)
         {
-            float tagW = _subTextPaint.MeasureText(tag) + 14f;
+            float tagW = _subTextPaint.MeasureText(L.T(tag)) + 14f;
             _dynamicFillPaint.Color = color.HasValue
                 ? color.Value.WithAlpha(enabled ? (byte)34 : (byte)14)
                 : Overlay(enabled ? (byte)16 : (byte)7);
             canvas.DrawRoundRect(new SKRect(x, top, x + tagW, top + 16f), 4, 4, _dynamicFillPaint);
             _subTextPaint.Color = !enabled ? DisabledText : color ?? SecondaryText;
-            canvas.DrawText(tag, x + 7f, top + 12.5f, _subTextPaint);
+            canvas.DrawText(L.T(tag), x + 7f, top + 12.5f, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
             return tagW;
         }
@@ -892,7 +892,7 @@ namespace NotchPeninsula
                 // 单选 Radio 按钮与文本：作为整体在框内居中（文字宽度随名字变，钉死偏移会歪）。
                 float radioY = y + 72;
                 const float radioDiameter = 12f, radioTextGap = 9f;
-                float radioGroupW = radioDiameter + radioTextGap + _dynamicTextPaint.MeasureText(name);
+                float radioGroupW = radioDiameter + radioTextGap + _dynamicTextPaint.MeasureText(L.T(name));
                 float radioGroupLeft = x + (STYLE_OPT_W - radioGroupW) / 2f;
                 float radioCx = radioGroupLeft + radioDiameter / 2f;
                 _dynamicStrokePaint.Color = isSelected ? AccentText : SecondaryText;
@@ -903,7 +903,7 @@ namespace NotchPeninsula
                     canvas.DrawCircle(radioCx, radioY - 4, 3, _dynamicFillPaint);
                 }
                 _dynamicTextPaint.Color = isSelected ? AccentText : _fgColor;
-                canvas.DrawText(name, radioGroupLeft + radioDiameter + radioTextGap, radioY + 1, _dynamicTextPaint);
+                canvas.DrawText(L.T(name), radioGroupLeft + radioDiameter + radioTextGap, radioY + 1, _dynamicTextPaint);
             }
 
             DrawStyleOption(0, "经典刘海", STYLE_OPT_X, TITLE_BAR_HEIGHT + STYLE_OPT_Y + page);
@@ -913,7 +913,7 @@ namespace NotchPeninsula
                 LeftColumnRight, TITLE_BAR_HEIGHT + TOGGLE_ROW_Y + page + ROW_H + 8f + DISPLAY_OPTIONS_EXTRA_PAD);
             DrawSettingsCard(canvas, displayOptions);
             float monitorRowY = TITLE_BAR_HEIGHT + MONITOR_ROW_Y + page;
-            canvas.DrawText("目标显示器", CONTENT_TEXT_X, monitorRowY + ROW_LABEL_DY, _uiTextPaint);
+            canvas.DrawText(L.T("目标显示器"), CONTENT_TEXT_X, monitorRowY + ROW_LABEL_DY, _uiTextPaint);
             float mdX = DISPLAY_CTRL_RIGHT - MONITOR_DD_W;
             float mdY = monitorRowY + (ROW_H - MONITOR_DD_H) / 2f;
             string mName = Renderer.TargetMonitorIndex < _monitorOptions.Length ? _monitorOptions[Renderer.TargetMonitorIndex] : "未知";
@@ -921,14 +921,14 @@ namespace NotchPeninsula
                 _monitorDropdownHovered, enabled: true, open: _monitorDropdownOpen);
 
             float modeRowY = TITLE_BAR_HEIGHT + MODE_ROW_Y + page;
-            canvas.DrawText("显示模式", CONTENT_TEXT_X, modeRowY + ROW_LABEL_DY, _uiTextPaint);
+            canvas.DrawText(L.T("显示模式"), CONTENT_TEXT_X, modeRowY + ROW_LABEL_DY, _uiTextPaint);
             var modeBox = DisplayModeDropdownBox;
             DrawDropdownBox(canvas, modeBox.Left, modeBox.Top, modeBox.Width, modeBox.Height,
                 DisplayModeLabels[(int)Renderer.DisplayMode], _displayModeDropdownHovered, enabled: true,
                 open: _displayModeDropdownOpen);
 
             float sceneRowY = TITLE_BAR_HEIGHT + SCENE_ROW_Y + page;
-            canvas.DrawText("待机显示内容", CONTENT_TEXT_X, sceneRowY + ROW_LABEL_DY, _uiTextPaint);
+            canvas.DrawText(L.T("待机显示内容"), CONTENT_TEXT_X, sceneRowY + ROW_LABEL_DY, _uiTextPaint);
             // 这一行永远是「待机显示内容」：只有待机模式可点，普通 / 静默模式一律置灰（形态不变）。
             // 选中的第三方插件没加载起来时：左边照常显示插件名（缓存名兜底，不再是裸 DLL 文件名），
             // 右边红字写明「加载失败」；同一时刻待机岛是空白（见 Renderer.ResolveStandbyPluginId）。
@@ -955,14 +955,14 @@ namespace NotchPeninsula
             float contentCardY = TITLE_BAR_HEIGHT + DISPLAY_CARD_Y + page;
             var displayList = new SKRect(RightColumnLeft, contentCardY, WIDTH - CONTENT_RM, contentCardY + DISPLAY_CARD_H);
             DrawSettingsCard(canvas, displayList);
-            canvas.DrawText("显示内容", RightColumnText, contentCardY + 24, _uiTextPaint);
+            canvas.DrawText(L.T("显示内容"), RightColumnText, contentCardY + 24, _uiTextPaint);
             // 静默模式那份清单已经独立成「静默模式设置」页（tab 9），这一页只管普通模式的常驻内容。
             bool listEnabled = !Renderer.StandbyModeOnly && !Renderer.SilentActive;
             var displayItems = PluginManager.Instance.DisplayItems;
             GetDisplayListLayout(out int visibleRows, out int maxFirstRow);
             _displayScroll = Math.Clamp(_displayScroll, 0, maxFirstRow);
             if (displayItems.Count == 0)
-                canvas.DrawText("暂无可显示的内容", DISPLAY_ITEM_L + 10f, contentCardY + DISPLAY_FIRST_ROW_Y + 20, _subTextPaint);
+                canvas.DrawText(L.T("暂无可显示的内容"), DISPLAY_ITEM_L + 10f, contentCardY + DISPLAY_FIRST_ROW_Y + 20, _subTextPaint);
 
             for (int slot = 0; slot < visibleRows; slot++)
             {
@@ -1059,7 +1059,7 @@ namespace NotchPeninsula
             var introRect = new SKRect(CONTENT_L, introTop, LeftColumnRight, introTop + SILENT_INTRO_CARD_H);
             DrawSettingsCard(canvas, introRect);
 
-            canvas.DrawText("静默模式", CONTENT_TEXT_X, introTop + 26, _uiTextPaint);
+            canvas.DrawText(L.T("静默模式"), CONTENT_TEXT_X, introTop + 26, _uiTextPaint);
 
             // 右上角状态 + 「去切换」按钮：按钮不受模式影响，始终显示（静默时点了去显示设置切回来）。
             var prevColor = _subTextPaint.Color;
@@ -1068,7 +1068,7 @@ namespace NotchPeninsula
             _subTextPaint.Color = Renderer.SilentActive ? AccentText : Neutral(150);
             string stateText = Renderer.SilentActive ? "当前：静默模式" : "当前不是静默模式";
             float stateRight = SilentSwitchLeft - 10f;
-            canvas.DrawText(stateText, stateRight - _subTextPaint.MeasureText(stateText),
+            canvas.DrawText(L.T(stateText), stateRight - _subTextPaint.MeasureText(L.T(stateText)),
                 introTop + 26, _subTextPaint);
             _subTextPaint.TextSize = prevSize;
             _subTextPaint.Color = prevColor;
@@ -1081,10 +1081,10 @@ namespace NotchPeninsula
 
             _subTextPaint.Color = SecondaryText;
             float introTextMax = (LeftColumnRight - 16) - CONTENT_TEXT_X;
-            canvas.DrawText(TruncateText("平时整块隐藏，插件上报「重要信息」（如下载中）时才弹出来。",
-                    _subTextPaint, introTextMax), CONTENT_TEXT_X, introTop + 50, _subTextPaint);
-            canvas.DrawText(TruncateText("右侧只列声明了重要信息的插件；勾选后仍需真有重要信息才显示。",
-                    _subTextPaint, introTextMax), CONTENT_TEXT_X, introTop + 72, _subTextPaint);
+            canvas.DrawText(L.T(TruncateText("平时整块隐藏，插件上报「重要信息」（如下载中）时才弹出来。",
+                    _subTextPaint, introTextMax)), CONTENT_TEXT_X, introTop + 50, _subTextPaint);
+            canvas.DrawText(L.T(TruncateText("右侧只列声明了重要信息的插件；勾选后仍需真有重要信息才显示。",
+                    _subTextPaint, introTextMax)), CONTENT_TEXT_X, introTop + 72, _subTextPaint);
 
             // ── 消息通知：系统内容里唯一能在静默模式出现的项，状态与通用设置双向跟随 ──
             float toastTop = TITLE_BAR_HEIGHT + SILENT_TOAST_CARD_Y;
@@ -1096,14 +1096,14 @@ namespace NotchPeninsula
                 canvas.DrawRoundRect(toastRect, 6, 6, _dynamicFillPaint);
             }
 
-            canvas.DrawText("消息通知", CONTENT_TEXT_X, toastTop + 26, _uiTextPaint);
+            canvas.DrawText(L.T("消息通知"), CONTENT_TEXT_X, toastTop + 26, _uiTextPaint);
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText(NotchWindow.IsToastEnabled ? "已启用（跟随「通用设置」）" : "已关闭（跟随「通用设置」）",
+            canvas.DrawText(L.T(NotchWindow.IsToastEnabled ? "已启用（跟随「通用设置」）" : "已关闭（跟随「通用设置」）"),
                 CONTENT_TEXT_X, toastTop + 46, _subTextPaint);
 
             const string toastGo = "去「通用设置」修改";
             _subTextPaint.Color = _silentToastHovered ? AccentText : AccentText;
-            canvas.DrawText(toastGo, DISPLAY_CTRL_RIGHT - _subTextPaint.MeasureText(toastGo),
+            canvas.DrawText(L.T(toastGo), DISPLAY_CTRL_RIGHT - _subTextPaint.MeasureText(L.T(toastGo)),
                 toastTop + 34, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
 
@@ -1118,9 +1118,9 @@ namespace NotchPeninsula
             }
 
             bool mediaOn = SilentMode.MediaImportantEnabled;
-            canvas.DrawText("媒体", CONTENT_TEXT_X, mediaCardTop + 26, _uiTextPaint);
+            canvas.DrawText(L.T("媒体"), CONTENT_TEXT_X, mediaCardTop + 26, _uiTextPaint);
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText(TruncateText("开启后静默模式展示媒体，关闭后不展示（与实况窗无关）", _subTextPaint, LeftColumnRight - CONTENT_TEXT_X - 72),
+            canvas.DrawText(L.T(TruncateText("开启后静默模式展示媒体，关闭后不展示（与实况窗无关）", _subTextPaint, LeftColumnRight - CONTENT_TEXT_X - 72)),
                 CONTENT_TEXT_X, mediaCardTop + 46, _subTextPaint);
 
             const float tW = 44f, tH = 22f;
@@ -1134,14 +1134,14 @@ namespace NotchPeninsula
             var listRect = new SKRect(RightColumnLeft, cardY, WIDTH - CONTENT_RM, cardY + SilentListCardH);
             DrawSettingsCard(canvas, listRect);
 
-            canvas.DrawText("重要信息", RightColumnText, cardY + 24, _uiTextPaint);
+            canvas.DrawText(L.T("重要信息"), RightColumnText, cardY + 24, _uiTextPaint);
             var items = PluginManager.Instance.SilentDisplayItems;
             int visibleRows = SilentListVisibleRows();
             int maxFirst = Math.Max(0, items.Count - visibleRows);
             _silentListScroll = Math.Clamp(_silentListScroll, 0, maxFirst);
 
             if (items.Count == 0)
-                canvas.DrawText("还没有插件声明「重要信息」", DISPLAY_ITEM_L + 10f, cardY + SILENT_LIST_FIRST_ROW_Y + 20, _subTextPaint);
+                canvas.DrawText(L.T("还没有插件声明「重要信息」"), DISPLAY_ITEM_L + 10f, cardY + SILENT_LIST_FIRST_ROW_Y + 20, _subTextPaint);
 
             for (int slot = 0; slot < Math.Min(visibleRows, items.Count); slot++)
             {
@@ -1174,9 +1174,9 @@ namespace NotchPeninsula
 
             var platformCard = new SKRect(RightColumnLeft, MediaCardTop, WIDTH - CONTENT_RM, MediaCardTop + MediaTopCardH);
             DrawSettingsCard(canvas, platformCard);
-            canvas.DrawText("目标媒体平台", RightColumnText, PlatformBoxY + MEDIA_BOX_LABEL_DY, _uiTextPaint);
+            canvas.DrawText(L.T("目标媒体平台"), RightColumnText, PlatformBoxY + MEDIA_BOX_LABEL_DY, _uiTextPaint);
             string platformHint = MediaController.TargetPlatform == "browser" ? "仅接管浏览器内的播放会话" : "多平台共存时，优先截获并接管的平台";
-            canvas.DrawText(TruncateText(platformHint, _subTextPaint, PlatformBoxX - RightColumnText - 8),
+            canvas.DrawText(L.T(TruncateText(platformHint, _subTextPaint, PlatformBoxX - RightColumnText - 8)),
                 RightColumnText, PlatformBoxY + MEDIA_BOX_SUB_DY, _subTextPaint);
             DrawDropdownBox(canvas, PlatformBoxX, PlatformBoxY, 110, 32, _platforms[_selectedPlatformIndex].Name,
                 _dropdownHovered, enabled: true, open: _dropdownOpen);
@@ -1184,10 +1184,10 @@ namespace NotchPeninsula
             bool matchEnabled = MediaController.TargetPlatform == "other";
             bool appBoxEnabled = matchEnabled && MediaController.IsManualSessionMatch;
             _uiTextPaint.Color = matchEnabled ? _fgColor : Neutral(100);
-            canvas.DrawText("匹配方式", RightColumnText, MATCH_ROW_Y + MEDIA_BOX_LABEL_DY, _uiTextPaint);
+            canvas.DrawText(L.T("匹配方式"), RightColumnText, MATCH_ROW_Y + MEDIA_BOX_LABEL_DY, _uiTextPaint);
             _uiTextPaint.Color = _fgColor;
             _subTextPaint.Color = matchEnabled ? SecondaryText : Neutral(80);
-            canvas.DrawText(TruncateText("自动匹配或手动指定", _subTextPaint, MATCH_MODE_X - RightColumnText - 8),
+            canvas.DrawText(L.T(TruncateText("自动匹配或手动指定", _subTextPaint, MATCH_MODE_X - RightColumnText - 8)),
                 RightColumnText, MATCH_ROW_Y + MEDIA_BOX_SUB_DY, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
 
@@ -1209,24 +1209,24 @@ namespace NotchPeninsula
             DrawSettingsCard(canvas, lyricRect);
 
             // 歌词开关（四行统一 34px 行距：原 40px 在 692 高窗口里显得太空）
-            canvas.DrawText("在刘海中显示歌词", CONTENT_TEXT_X, lyricY + 48, _subTextPaint);
+            canvas.DrawText(L.T("在刘海中显示歌词"), CONTENT_TEXT_X, lyricY + 48, _subTextPaint);
             float tW = 42, tH = 20;
             float tX = LeftColumnRight - 16 - tW, tY = lyricY + LYRIC_TOGGLE1_DY;
             var tRect = new SKRect(tX, tY, tX + tW, tY + tH);
             DrawSettingsSwitch(canvas, tRect, MediaController.IsLyricsEnabled, _lyricToggleHovered);
 
-            canvas.DrawText("显示翻译歌词（上下两行）", CONTENT_TEXT_X, lyricY + 82, _subTextPaint);
+            canvas.DrawText(L.T("显示翻译歌词（上下两行）"), CONTENT_TEXT_X, lyricY + 82, _subTextPaint);
             float trY = lyricY + LYRIC_TOGGLE2_DY;
             var trRect = new SKRect(tX, trY, tX + tW, trY + tH);
             DrawSettingsSwitch(canvas, trRect, MediaController.IsTranslationEnabled, _transToggleHovered);
 
-            canvas.DrawText("逐字歌词（不可用时自动回退卡拉OK）", CONTENT_TEXT_X, lyricY + 116, _subTextPaint);
+            canvas.DrawText(L.T("逐字歌词（不可用时自动回退卡拉OK）"), CONTENT_TEXT_X, lyricY + 116, _subTextPaint);
             float kY = lyricY + LYRIC_TOGGLE3_DY;
             var kRect = new SKRect(tX, kY, tX + tW, kY + tH);
             DrawSettingsSwitch(canvas, kRect, MediaController.IsLyricScanEnabled, _scanToggleHovered);
 
             // 延迟调整
-            canvas.DrawText("歌词延迟补偿", CONTENT_TEXT_X, lyricY + 150, _subTextPaint);
+            canvas.DrawText(L.T("歌词延迟补偿"), CONTENT_TEXT_X, lyricY + 150, _subTextPaint);
             float cardRightX = LeftColumnRight - 16;
             float btnY = lyricY + LYRIC_DELAY_DY;
 
@@ -1234,8 +1234,8 @@ namespace NotchPeninsula
 
             string valStr = $"{MediaController.LyricDelayOffset:F1} s";
             if (MediaController.LyricDelayOffset > 0) valStr = "+" + valStr;
-            float textW = _uiTextPaint.MeasureText(valStr);
-            canvas.DrawText(valStr, cardRightX - 90 - textW, btnY + 17, _uiTextPaint);
+            float textW = _uiTextPaint.MeasureText(L.T(valStr));
+            canvas.DrawText(L.T(valStr), cardRightX - 90 - textW, btnY + 17, _uiTextPaint);
 
             DrawSettingsButton(canvas, new SKRect(cardRightX - 80, btnY, cardRightX - 50, btnY + LYRIC_BTN_H), "+", _lyricPlusHovered);
 
@@ -1254,15 +1254,15 @@ namespace NotchPeninsula
             var cardRect = new SKRect(CONTENT_L, cardY, LeftColumnRight, cardY + DSOUS_CARD_H);
             DrawSettingsCard(canvas, cardRect);
 
-            canvas.DrawText("死会话自动识别系统", CONTENT_TEXT_X, cardY + 26, _uiTextPaint);
+            canvas.DrawText(L.T("死会话自动识别系统"), CONTENT_TEXT_X, cardY + 26, _uiTextPaint);
 
             var status = DeadSessionRules.Status;
             var buttonRect = DSOUS_BTN_RECT;
 
             _subTextPaint.Color = SecondaryText;
             canvas.DrawText(
-                TruncateText("规则在线更新 · 修判定不用发版", _subTextPaint,
-                    buttonRect.Left - CONTENT_TEXT_X - 10f),
+                L.T(TruncateText("规则在线更新 · 修判定不用发版", _subTextPaint,
+                    buttonRect.Left - CONTENT_TEXT_X - 10f)),
                 CONTENT_TEXT_X, cardY + 46, _subTextPaint);
 
             DrawSettingsButton(canvas, buttonRect,
@@ -1279,8 +1279,8 @@ namespace NotchPeninsula
             string when = status.UpdatedLocal is { } updated ? $" · {updated:yyyy-MM-dd HH:mm}" : "";
             _subTextPaint.Color = SecondaryText;
             canvas.DrawText(
-                TruncateText($"{version} · {origin}{when}", _subTextPaint,
-                    LeftColumnRight - CONTENT_TEXT_X - 16f),
+                L.T(TruncateText($"{version} · {origin}{when}", _subTextPaint,
+                    LeftColumnRight - CONTENT_TEXT_X - 16f)),
                 CONTENT_TEXT_X, cardY + 76, _subTextPaint);
 
             string footnote = status.LastError.Length > 0
@@ -1290,7 +1290,7 @@ namespace NotchPeninsula
                     : "每次启动自动更新 · 失败静默";
             _subTextPaint.Color = status.LastError.Length > 0 ? DangerText : Neutral(150);
             canvas.DrawText(
-                TruncateText(footnote, _subTextPaint, LeftColumnRight - CONTENT_TEXT_X - 16f),
+                L.T(TruncateText(footnote, _subTextPaint, LeftColumnRight - CONTENT_TEXT_X - 16f)),
                 CONTENT_TEXT_X, cardY + 96, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
         }
@@ -1324,7 +1324,7 @@ namespace NotchPeninsula
             for (int i = 0; i < MediaHotkeys.Count; i++)
             {
                 float rowY = cardY + MediaHotkeyHeadHeight + i * HOTKEY_ROW_H;
-                canvas.DrawText(MediaHotkeys.Label(i), RightColumnText, rowY + 20, _subTextPaint);
+                canvas.DrawText(L.T(MediaHotkeys.Label(i)), RightColumnText, rowY + 20, _subTextPaint);
 
                 bool rowRecording = _hotkeyRecordingIndex == i;
                 var boxRect = new SKRect(HOTKEY_BOX_X, rowY + 4, HOTKEY_BOX_RIGHT, rowY + 4 + HOTKEY_BOX_H);
@@ -1423,7 +1423,7 @@ namespace NotchPeninsula
             var cardRect = new SKRect(RightColumnLeft, cardY, WIDTH - CONTENT_RM, cardY + SILENT_HOTKEY_CARD_H);
             DrawSettingsCard(canvas, cardRect);
 
-            canvas.DrawText("静默模式", RightColumnText, cardY + 23, _uiTextPaint);
+            canvas.DrawText(L.T("静默模式"), RightColumnText, cardY + 23, _uiTextPaint);
 
             // 总开关（出厂关）
             float tW = 42f, tH = 20f;
@@ -1446,7 +1446,7 @@ namespace NotchPeninsula
             _subTextPaint.Color = SecondaryText;
 
             float rowY = cardY + HOTKEY_HEAD_H;
-            canvas.DrawText("快捷键", RightColumnText, rowY + 20, _subTextPaint);
+            canvas.DrawText(L.T("快捷键"), RightColumnText, rowY + 20, _subTextPaint);
 
             var boxRect = new SKRect(HOTKEY_BOX_X, rowY + 4, HOTKEY_BOX_RIGHT, rowY + 4 + HOTKEY_BOX_H);
 
@@ -1474,7 +1474,7 @@ namespace NotchPeninsula
             DrawSettingsCard(canvas, cardRect);
 
             _uiTextPaint.Color = disabled ? Neutral(100) : _fgColor;
-            canvas.DrawText("唤出灵动岛", RightColumnText, cardY + 23, _uiTextPaint);
+            canvas.DrawText(L.T("唤出灵动岛"), RightColumnText, cardY + 23, _uiTextPaint);
             _uiTextPaint.Color = _fgColor;
 
             // 总开关（出厂关，与媒体页那张卡的开关同一套画法）
@@ -1500,7 +1500,7 @@ namespace NotchPeninsula
 
             float rowY = cardY + HOTKEY_HEAD_H;
             _subTextPaint.Color = disabled ? Neutral(80) : SecondaryText;
-            canvas.DrawText("快捷键", RightColumnText, rowY + 20, _subTextPaint);
+            canvas.DrawText(L.T("快捷键"), RightColumnText, rowY + 20, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
 
             var boxRect = new SKRect(HOTKEY_BOX_X, rowY + 4, HOTKEY_BOX_RIGHT, rowY + 4 + HOTKEY_BOX_H);
@@ -1602,13 +1602,13 @@ namespace NotchPeninsula
             _dynamicTextPaint.TextAlign = SKTextAlign.Center;
             _dynamicTextPaint.Color = _fgColor;
             _dynamicTextPaint.TextSize = 20f;
-            canvas.DrawText(AppIdentity.ProductName, project.MidX, top + AboutTitleBaseline, _dynamicTextPaint);
+            canvas.DrawText(L.T(AppIdentity.ProductName), project.MidX, top + AboutTitleBaseline, _dynamicTextPaint);
             canvas.DrawText("Ryenryen", author.MidX, top + AboutTitleBaseline, _dynamicTextPaint);
             _dynamicTextPaint.Color = SecondaryText;
             _dynamicTextPaint.TextSize = 13f;
-            canvas.DrawText(_appTitleWithVersion.Replace("NotchPeninsula ", "NPS v"), project.MidX,
+            canvas.DrawText(L.T(_appTitleWithVersion.Replace("NotchPeninsula ", "NPS v")), project.MidX,
                 top + AboutSubtitleBaseline, _dynamicTextPaint);
-            canvas.DrawText("NotchPeninsula 开发者", author.MidX, top + AboutSubtitleBaseline, _dynamicTextPaint);
+            canvas.DrawText(L.T("NotchPeninsula 开发者"), author.MidX, top + AboutSubtitleBaseline, _dynamicTextPaint);
             _dynamicTextPaint.TextAlign = SKTextAlign.Left;
 
             for (int i = 0; i < AboutLinks.Length; i++)
@@ -1635,10 +1635,10 @@ namespace NotchPeninsula
                     float cardBtnY = GetBtnY(index);
 
                     // 尺寸卡与其它卡一个样式：行标题用正文白，不再是一行灰字
-                    canvas.DrawText(subLabels[i], RightColumnText, cardBtnY + 17, _uiTextPaint);
+                    canvas.DrawText(L.T(subLabels[i]), RightColumnText, cardBtnY + 17, _uiTextPaint);
 
                     // 标签已是 13px 正文白（见上），这里的量宽必须用同一支画笔，否则「已生效」会压到字上
-                    float afterLabelX = RightColumnText + _uiTextPaint.MeasureText(subLabels[i]) + 10;
+                    float afterLabelX = RightColumnText + _uiTextPaint.MeasureText(L.T(subLabels[i])) + 10;
                     if (Math.Abs(_customValues[index] - _defaultCustomValues[index]) > 0.001f)
                     {
                         var tagRect = new SKRect(afterLabelX, cardBtnY + 3, afterLabelX + 38, cardBtnY + 21);
@@ -1646,7 +1646,7 @@ namespace NotchPeninsula
                         canvas.DrawRoundRect(tagRect, 3f, 3f, _dynamicFillPaint);
                         _dynamicTextPaint.TextSize = 10f; // 小文本样式
                         _dynamicTextPaint.Color = AccentText;
-                        canvas.DrawText("已生效", afterLabelX + 4, cardBtnY + 16, _dynamicTextPaint);
+                        canvas.DrawText(L.T("已生效"), afterLabelX + 4, cardBtnY + 16, _dynamicTextPaint);
                         _dynamicTextPaint.TextSize = 13f; // 还原字号，防止污染后续文字渲染
                     }
 
@@ -1656,8 +1656,8 @@ namespace NotchPeninsula
 
                     // 使用静态缓存字符串，零 GC 开销
                     string valStr = _valStrCache[index];
-                    float textW = _uiTextPaint.MeasureText(valStr);
-                    canvas.DrawText(valStr, cardRightX - 90 - textW, cardBtnY + 17, _uiTextPaint);
+                    float textW = _uiTextPaint.MeasureText(L.T(valStr));
+                    canvas.DrawText(L.T(valStr), cardRightX - 90 - textW, cardBtnY + 17, _uiTextPaint);
 
                     DrawSettingsButton(canvas, new SKRect(cardRightX - 80, cardBtnY, cardRightX - 50, cardBtnY + 24), "+", _hoveredPlusIndex == index);
 
@@ -1669,23 +1669,23 @@ namespace NotchPeninsula
             float themeY = TITLE_BAR_HEIGHT + THEME_CARD_Y + page;
             DrawSettingsCard(canvas, new SKRect(CONTENT_L, themeY, LeftColumnRight, themeY + ThemeCardH));
 
-            canvas.DrawText("刘海 / 灵动岛主题", CONTENT_TEXT_X, themeY + 26, _uiTextPaint);
+            canvas.DrawText(L.T("刘海 / 灵动岛主题"), CONTENT_TEXT_X, themeY + 26, _uiTextPaint);
             // 「副标题」专指主标题下面这一行，统一灰色；它不属于状态说明。
             // 液态玻璃下主题恒为自动：控件置灰，副标题把「为什么不能选」说清楚，
             // 否则用户只会看到一组点不动的按钮。
-            canvas.DrawText(Renderer.IslandGlassFamily
+            canvas.DrawText(L.T(Renderer.IslandGlassFamily
                     ? "自动跟随玻璃背景亮度 · 不可手动修改"
-                    : "可固定黑白或跟随系统主题",
+                    : "可固定黑白或跟随系统主题"),
                 CONTENT_TEXT_X, themeY + 46, _subTextPaint);
 
             DrawPersonalizeDropdown(canvas, DropdownKind.Theme, enabled: !Renderer.IslandGlassFamily);
 
             // 第二行：背景材质（独立选项，与主题配色互不影响）
-            canvas.DrawText("背景材质", CONTENT_TEXT_X, themeY + MAT_TITLE_DY, _uiTextPaint);
+            canvas.DrawText(L.T("背景材质"), CONTENT_TEXT_X, themeY + MAT_TITLE_DY, _uiTextPaint);
             // 亚克力仍是实验特性：复用通用设置里 MSP 那枚「实验性」标签
-            DrawInlineBadge(canvas, CONTENT_TEXT_X + _uiTextPaint.MeasureText("背景材质") + BADGE_GAP_X,
+            DrawInlineBadge(canvas, CONTENT_TEXT_X + _uiTextPaint.MeasureText(L.T("背景材质")) + BADGE_GAP_X,
                 themeY + MAT_TITLE_DY - TEXT_INK_MID_OFFSET, "实验性");
-            canvas.DrawText(Renderer.MediaBackgroundNeedsAcrylic ? "媒体背景效果使用亚克力" : "胶囊内背景材质",
+            canvas.DrawText(L.T(Renderer.MediaBackgroundNeedsAcrylic ? "媒体背景效果使用亚克力" : "胶囊内背景材质"),
                 CONTENT_TEXT_X, themeY + MAT_SUB_DY, _subTextPaint);
             DrawPersonalizeDropdown(canvas, DropdownKind.Material, enabled: !Renderer.MediaBackgroundNeedsAcrylic);
 
@@ -1711,7 +1711,7 @@ namespace NotchPeninsula
             {
                 float opaY = TITLE_BAR_HEIGHT + OPACITY_CARD_Y + page;
                 DrawSettingsCard(canvas, new SKRect(CONTENT_L, opaY, LeftColumnRight, opaY + OPACITY_CARD_H));
-                canvas.DrawText("背景透明度", CONTENT_TEXT_X, opaY + 29f, _uiTextPaint);
+                canvas.DrawText(L.T("背景透明度"), CONTENT_TEXT_X, opaY + 29f, _uiTextPaint);
                 DrawPersonalizeDropdown(canvas, DropdownKind.Opacity);
             }
             DrawMultiCard(SIZE_CARD_Y, ["全局折叠态高度", "底部圆角", "消息通知弹出高度", "视觉比例"], [3, 7, 5, 6]);
@@ -1725,7 +1725,7 @@ namespace NotchPeninsula
                 string glassHint = Renderer.IslandLiquidRust
                     ? "GPU 液态玻璃 · 原版 Rust 材质参数"
                     : "桌面抓屏背板 · 可调模糊与折射";
-                canvas.DrawText(glassHint, RightColumnText, gY + 26f, _subTextPaint);
+                canvas.DrawText(L.T(glassHint), RightColumnText, gY + 26f, _subTextPaint);
 
                 float rY = gY + GlassResetTopY;
                 DrawSettingsButton(canvas, new SKRect(GLASS_RESET_X, rY, GLASS_RESET_X + GLASS_RESET_W, rY + GLASS_RESET_H),
@@ -1768,7 +1768,7 @@ namespace NotchPeninsula
             // 标签右对齐到滑轨左侧固定间隙：字宽不同的「描边 / 边缘光 / 抓屏刷新」都能
             // 与自己的滑轨保持同样的距离，不会出现长标签压到轨道上的情况。
             string label = IslandGlassParams.Labels[index];
-            canvas.DrawText(label, track.Left - 6f - _uiTextPaint.MeasureText(label), textY, _uiTextPaint);
+            canvas.DrawText(L.T(label), track.Left - 6f - _uiTextPaint.MeasureText(L.T(label)), textY, _uiTextPaint);
             DrawSliderTrack(canvas, track.Left, track.Right, railY, track.Left + step * level, hovered);
             if (hovered && _hoveredGlassParamLevel >= 0 && _hoveredGlassParamLevel != level)
             {
@@ -1778,8 +1778,8 @@ namespace NotchPeninsula
 
             string[] values = IslandGlassParams.ValueLabels(index, GlassRefreshLabels);
             string value = values[level];
-            float valueX = track.Right + GLASS_VALUE_W - _uiTextPaint.MeasureText(value);
-            canvas.DrawText(value, valueX, textY, _uiTextPaint);
+            float valueX = track.Right + GLASS_VALUE_W - _uiTextPaint.MeasureText(L.T(value));
+            canvas.DrawText(L.T(value), valueX, textY, _uiTextPaint);
         }
 
         private void RenderTabPlugins(SKCanvas canvas)
@@ -1817,12 +1817,12 @@ namespace NotchPeninsula
             GetPluginListCardTop(out float listY);
             var listRect = new SKRect(CONTENT_L, listY, WIDTH - CONTENT_RM, ContentBottom);
             DrawSettingsCard(canvas, listRect);
-            canvas.DrawText($"已安装插件 ({_pluginView.Count})", CONTENT_TEXT_X, listY + 26, _uiTextPaint);
+            canvas.DrawText(L.T($"已安装插件 ({_pluginView.Count})"), CONTENT_TEXT_X, listY + 26, _uiTextPaint);
 
             if (!string.IsNullOrEmpty(_pluginHint))
             {
                 string header = $"已安装插件 ({_pluginView.Count})";
-                float hintMax = (WIDTH - CONTENT_TEXT_RM) - CONTENT_TEXT_X - _uiTextPaint.MeasureText(header) - 16;
+                float hintMax = (WIDTH - CONTENT_TEXT_RM) - CONTENT_TEXT_X - _uiTextPaint.MeasureText(L.T(header)) - 16;
                 _subTextPaint.Color = _pluginHintIsError ? DangerText : SecondaryText;
                 DrawTextWithEmoji(canvas, _pluginHint, _subTextPaint, hintMax, WIDTH - CONTENT_TEXT_RM, listY + 26, rightAlign: true);
                 _subTextPaint.Color = SecondaryText;
@@ -1833,7 +1833,7 @@ namespace NotchPeninsula
             _pluginScroll = Math.Clamp(_pluginScroll, 0, maxFirstRow);
 
             if (_pluginView.Count == 0)
-                canvas.DrawText("暂无插件，点击「导入插件」或到「插件市场」下载", CONTENT_TEXT_X, listY + 62, _subTextPaint);
+                canvas.DrawText(L.T("暂无插件，点击「导入插件」或到「插件市场」下载"), CONTENT_TEXT_X, listY + 62, _subTextPaint);
 
             for (int slot = 0; slot < visibleRows; slot++)
             {
@@ -1854,7 +1854,7 @@ namespace NotchPeninsula
                 _pluginTitlePaint.Color = _fgColor;
                 string shownTitle = TruncateText(entry.FriendlyName, _pluginTitlePaint, nameTextMax);
                 var (titleBaseline, infoBaseline) = PluginTextBaselines(tile, shownTitle);
-                canvas.DrawText(shownTitle, textX, titleBaseline, _pluginTitlePaint);
+                canvas.DrawText(L.T(shownTitle), textX, titleBaseline, _pluginTitlePaint);
 
                 string sub = i < _pluginSubTexts.Count ? _pluginSubTexts[i] : "";
                 bool subDisabled = i < _pluginSubDisabled.Count && _pluginSubDisabled[i];
@@ -1864,22 +1864,22 @@ namespace NotchPeninsula
                     // 红字：这一行是弹窗关掉之后唯一还能说明「它没跑起来」的地方
                     const string tag = "加载失败";
                     _subTextPaint.Color = DangerText;
-                    canvas.DrawText(tag, textX, infoBaseline, _subTextPaint);
+                    canvas.DrawText(L.T(tag), textX, infoBaseline, _subTextPaint);
                     _subTextPaint.Color = SecondaryText;
-                    canvas.DrawText(shownSub[tag.Length..], textX + _subTextPaint.MeasureText(tag), infoBaseline, _subTextPaint);
+                    canvas.DrawText(L.T(shownSub[tag.Length..]), textX + _subTextPaint.MeasureText(L.T(tag)), infoBaseline, _subTextPaint);
                 }
                 else if (subDisabled && shownSub.StartsWith("已禁用", StringComparison.Ordinal))
                 {
                     const string tag = "已禁用";
                     _subTextPaint.Color = AccentText;
-                    canvas.DrawText(tag, textX, infoBaseline, _subTextPaint);
+                    canvas.DrawText(L.T(tag), textX, infoBaseline, _subTextPaint);
                     _subTextPaint.Color = SecondaryText;
-                    canvas.DrawText(shownSub[tag.Length..], textX + _subTextPaint.MeasureText(tag), infoBaseline, _subTextPaint);
+                    canvas.DrawText(L.T(shownSub[tag.Length..]), textX + _subTextPaint.MeasureText(L.T(tag)), infoBaseline, _subTextPaint);
                 }
                 else
                 {
                     _subTextPaint.Color = SecondaryText;
-                    canvas.DrawText(shownSub, textX, infoBaseline, _subTextPaint);
+                    canvas.DrawText(L.T(shownSub), textX, infoBaseline, _subTextPaint);
                 }
 
                 float btnTop = PluginButtonsTop;
@@ -1923,13 +1923,13 @@ namespace NotchPeninsula
                 _dynamicStrokePaint.StrokeWidth = 1.5f;   // 复位：该画笔被多处共用
 
                 const string dropHint = "松开鼠标以导入插件（DLL / ZIP）";
-                float hintW = _uiTextPaint.MeasureText(dropHint);
+                float hintW = _uiTextPaint.MeasureText(L.T(dropHint));
                 float hintX = zone.MidX - hintW / 2f;
                 float hintY = zone.MidY + 5f;
                 _dynamicFillPaint.Color = AccentFill(false);
                 canvas.DrawRoundRect(new SKRect(hintX - 14, hintY - 22, hintX + hintW + 14, hintY + 10), 6, 6, _dynamicFillPaint);
                 _uiTextPaint.Color = OnAccent;
-                canvas.DrawText(dropHint, hintX, hintY, _uiTextPaint);
+                canvas.DrawText(L.T(dropHint), hintX, hintY, _uiTextPaint);
                 _uiTextPaint.Color = _fgColor;
             }
         }
@@ -1972,19 +1972,19 @@ namespace NotchPeninsula
                     }
                 }
                 string shownSearch = TruncateText(_marketSearch[viewStart..], _marketTextPaint, MarketSearchTextMax);
-                canvas.DrawText(shownSearch, MarketSearchTextX, MarketControlsY + 17, _marketTextPaint);
+                canvas.DrawText(L.T(shownSearch), MarketSearchTextX, MarketControlsY + 17, _marketTextPaint);
                 caretX = MarketSearchXAtIndex(_marketSearchCaret);
             }
             else if (_marketImeComposing.Length == 0)
             {
-                canvas.DrawText("搜索插件", MarketSearchTextX, MarketControlsY + 17, _marketTextPaint);
+                canvas.DrawText(L.T("搜索插件"), MarketSearchTextX, MarketControlsY + 17, _marketTextPaint);
             }
             if (_marketImeComposing.Length > 0)
             {
                 _marketTextPaint.Color = SecondaryText;
                 string comp = TruncateText(_marketImeComposing, _marketTextPaint, MarketSearchX + MarketSearchW - 8 - caretX);
-                canvas.DrawText(comp, caretX, MarketControlsY + 17, _marketTextPaint);
-                float cw = _marketTextPaint.MeasureText(comp);
+                canvas.DrawText(L.T(comp), caretX, MarketControlsY + 17, _marketTextPaint);
+                float cw = _marketTextPaint.MeasureText(L.T(comp));
                 canvas.DrawLine(caretX, MarketControlsY + 21, caretX + cw, MarketControlsY + 21, _separatorPaint);
                 caretX += cw;
                 if (_marketSearchCaret < _marketSearch.Length)
@@ -1992,7 +1992,7 @@ namespace NotchPeninsula
                     _marketTextPaint.Color = _fgColor;
                     string tail = TruncateText(_marketSearch[_marketSearchCaret..], _marketTextPaint,
                         MarketSearchX + MarketSearchW - 8 - caretX);
-                    canvas.DrawText(tail, caretX, MarketControlsY + 17, _marketTextPaint);
+                    canvas.DrawText(L.T(tail), caretX, MarketControlsY + 17, _marketTextPaint);
                 }
             }
             if (_marketSearchFocused)
@@ -2005,22 +2005,22 @@ namespace NotchPeninsula
             var chkBox = new SKRect(MarketChkX, MarketChkY, MarketChkX + MarketChkBoxSize, MarketChkY + MarketChkBoxSize);
             DrawSettingsCheckBox(canvas, chkBox, _marketOnlyInstalled, _hoveredMarketChk);
             _marketTextPaint.Color = _hoveredMarketChk ? _fgColor : Neutral(190);
-            canvas.DrawText(MarketChkLabel, MarketChkLabelX, MarketStatusBaseline, _marketTextPaint);
+            canvas.DrawText(L.T(MarketChkLabel), MarketChkLabelX, MarketStatusBaseline, _marketTextPaint);
 
             // 只说总数，不追加「（已筛选）」：分类 / 搜索 / 「只看已安装」三个控件本身就在旁边，
             // 再挂一个后缀只会把这句话挤成省略号。
             string status = _marketFetching ? "正在加载插件市场…"
                 : _marketError.Length > 0 ? _marketError
                 : $"共 {_marketView.Count} 个插件";
-            float statusX = MarketChkLabelX + _marketTextPaint.MeasureText(MarketChkLabel) + 18f;
+            float statusX = MarketChkLabelX + _marketTextPaint.MeasureText(L.T(MarketChkLabel)) + 18f;
             float statusMax = MarketSortX - 10f - statusX;   // 止于排序下拉左侧
             _marketTextPaint.Color = _marketError.Length > 0 && !_marketFetching ? DangerText : SecondaryText;
-            canvas.DrawText(TruncateText(status, _marketTextPaint, statusMax), statusX, MarketStatusBaseline, _marketTextPaint);
+            canvas.DrawText(L.T(TruncateText(status, _marketTextPaint, statusMax)), statusX, MarketStatusBaseline, _marketTextPaint);
             _marketTextPaint.Color = SecondaryText;
             if (!string.IsNullOrEmpty(_marketHint) && !_marketFetching)
             {
                 float hintRight = MarketSortX - 10f;   // 提示右对齐到排序下拉左侧，别钻到控件底下
-                float hintMax = hintRight - statusX - _marketTextPaint.MeasureText(status) - 16;
+                float hintMax = hintRight - statusX - _marketTextPaint.MeasureText(L.T(status)) - 16;
                 _marketTextPaint.Color = _marketHintIsError ? DangerText : SecondaryText;
                 DrawTextWithEmoji(canvas, _marketHint, _marketTextPaint, hintMax, hintRight, MarketStatusBaseline, rightAlign: true);
                 _marketTextPaint.Color = SecondaryText;
@@ -2048,7 +2048,7 @@ namespace NotchPeninsula
                 string empty = _marketSearch.Length > 0 ? $"没有找到「{_marketSearch}」相关的插件"
                     : string.Equals(_marketCategoryKey, "all", StringComparison.OrdinalIgnoreCase) ? "市场暂时没有可安装的插件"
                     : "该分类下暂无插件";
-                canvas.DrawText(TruncateText(empty, _subTextPaint, WIDTH - CONTENT_TEXT_RM - CONTENT_TEXT_X), CONTENT_TEXT_X, rowsTop + 18, _subTextPaint);
+                canvas.DrawText(L.T(TruncateText(empty, _subTextPaint, WIDTH - CONTENT_TEXT_RM - CONTENT_TEXT_X)), CONTENT_TEXT_X, rowsTop + 18, _subTextPaint);
             }
 
             for (int slot = 0; slot < mVisibleRows; slot++)
@@ -2083,16 +2083,16 @@ namespace NotchPeninsula
                 const float starR = 5.5f;      // 星外径
 
                 string dlText = $"{mp.Downloads} 次下载";
-                float dlw = _subTextPaint.MeasureText(dlText);
+                float dlw = _subTextPaint.MeasureText(L.T(dlText));
                 float dlX = rightEdge - dlw;
 
                 bool hasRating = mp.RatingCount > 0;
                 string scoreText = hasRating ? FormatScore(mp.Rating) : "暂无评分";
-                float scoreW = _subTextPaint.MeasureText(scoreText);
+                float scoreW = _subTextPaint.MeasureText(L.T(scoreText));
                 float scoreX = dlX - dlGap - scoreW;
 
                 _subTextPaint.Color = SecondaryText;
-                canvas.DrawText(dlText, dlX, titleBaseline, _subTextPaint);
+                canvas.DrawText(L.T(dlText), dlX, titleBaseline, _subTextPaint);
 
                 if (hasRating)
                 {
@@ -2103,20 +2103,20 @@ namespace NotchPeninsula
                     _dynamicFillPaint.Color = Overlay(15);   // 复位：该画笔多处共用
                 }
                 _subTextPaint.Color = SecondaryText;
-                canvas.DrawText(scoreText, scoreX, titleBaseline, _subTextPaint);
+                canvas.DrawText(L.T(scoreText), scoreX, titleBaseline, _subTextPaint);
                 _subTextPaint.Color = SecondaryText;
 
                 string tagOfficial = mp.Official ? "官方" : "";
                 //    绝不拼成半截的「已装 v」。
                 string tagInstalled = versionDiff ? $"已装 v{localVer}" : "";
                 float textSpace = Math.Max(0f, installX - textX - 8f);
-                float officialWidth = tagOfficial.Length > 0 ? 6f + _subTextPaint.MeasureText(tagOfficial) : 0f;
+                float officialWidth = tagOfficial.Length > 0 ? 6f + _subTextPaint.MeasureText(L.T(tagOfficial)) : 0f;
                 if (textSpace < officialWidth + 24f)
                 {
                     tagOfficial = "";
                     officialWidth = 0f;
                 }
-                float installedWidth = tagInstalled.Length > 0 ? 8f + _subTextPaint.MeasureText(tagInstalled) : 0f;
+                float installedWidth = tagInstalled.Length > 0 ? 8f + _subTextPaint.MeasureText(L.T(tagInstalled)) : 0f;
                 if (textSpace < officialWidth + installedWidth + 36f)
                 {
                     tagInstalled = "";
@@ -2127,20 +2127,20 @@ namespace NotchPeninsula
 
                 string shownName = TruncateText(mp.Name, _pluginTitlePaint, nameMaxNow);
                 _pluginTitlePaint.Color = dim ? DisabledText : _fgColor;
-                canvas.DrawText(shownName, textX, titleBaseline, _pluginTitlePaint);
-                float afterNameX = textX + _pluginTitlePaint.MeasureText(shownName);
+                canvas.DrawText(L.T(shownName), textX, titleBaseline, _pluginTitlePaint);
+                float afterNameX = textX + _pluginTitlePaint.MeasureText(L.T(shownName));
 
                 if (tagOfficial.Length > 0)
                 {
                     _subTextPaint.Color = dim ? Neutral(95) : AccentText;
-                    canvas.DrawText(tagOfficial, afterNameX + 6, titleBaseline, _subTextPaint);
-                    afterNameX += 6 + _subTextPaint.MeasureText(tagOfficial);
+                    canvas.DrawText(L.T(tagOfficial), afterNameX + 6, titleBaseline, _subTextPaint);
+                    afterNameX += 6 + _subTextPaint.MeasureText(L.T(tagOfficial));
                 }
                 if (tagInstalled.Length > 0)
                 {
                     _subTextPaint.Color = dim ? Neutral(95) : AccentText;
-                    canvas.DrawText(tagInstalled, afterNameX + 8, titleBaseline, _subTextPaint);
-                    afterNameX += 8 + _subTextPaint.MeasureText(tagInstalled);
+                    canvas.DrawText(L.T(tagInstalled), afterNameX + 8, titleBaseline, _subTextPaint);
+                    afterNameX += 8 + _subTextPaint.MeasureText(L.T(tagInstalled));
                 }
                 _subTextPaint.Color = SecondaryText;
 
@@ -2148,20 +2148,20 @@ namespace NotchPeninsula
                 if (busy)
                 {
                     _subTextPaint.Color = AccentText;
-                    canvas.DrawText(TruncateText("正在下载安装…", _subTextPaint, infoTextMax), textX, infoBaseline, _subTextPaint);
+                    canvas.DrawText(L.T(TruncateText("正在下载安装…", _subTextPaint, infoTextMax)), textX, infoBaseline, _subTextPaint);
                     _subTextPaint.Color = SecondaryText;
                 }
                 else if (dim)
                 {
                     //    同时说明这一行为什么是灰的
                     _subTextPaint.Color = Neutral(95);
-                    canvas.DrawText(TruncateText("已禁用", _subTextPaint, infoTextMax), textX, infoBaseline, _subTextPaint);
+                    canvas.DrawText(L.T(TruncateText("已禁用", _subTextPaint, infoTextMax)), textX, infoBaseline, _subTextPaint);
                     _subTextPaint.Color = SecondaryText;
                 }
                 else
                 {
                     _subTextPaint.Color = SecondaryText;
-                    canvas.DrawText(TruncateText($"v{mp.Version} · {mp.Author}", _subTextPaint, infoTextMax),
+                    canvas.DrawText(L.T(TruncateText($"v{mp.Version} · {mp.Author}", _subTextPaint, infoTextMax)),
                         textX, infoBaseline, _subTextPaint);
                 }
 
@@ -2267,8 +2267,8 @@ namespace NotchPeninsula
 
         private void DrawCenteredButtonLabel(SKCanvas canvas, string label, SKRect button, SKPaint paint)
         {
-            float tw = paint.MeasureText(label);
-            canvas.DrawText(label, button.MidX - tw / 2f, button.MidY + paint.TextSize * 0.35f, paint);
+            float tw = paint.MeasureText(L.T(label));
+            canvas.DrawText(L.T(label), button.MidX - tw / 2f, button.MidY + paint.TextSize * 0.35f, paint);
             paint.Color = _fgColor;   // 共用画笔，画完必须还原
         }
 
@@ -2348,7 +2348,7 @@ namespace NotchPeninsula
             }
             if (truncated) { canvas.DrawText("……", rect.Left + DialogPad, y + 12, _subTextPaint); y += DialogLineH; }
             if (mp.Tags.Length > 0)
-                canvas.DrawText(TruncateText("标签：" + mp.Tags, _subTextPaint, innerW), rect.Left + DialogPad, y + 12, _subTextPaint);
+                canvas.DrawText(L.T(TruncateText("标签：" + mp.Tags, _subTextPaint, innerW)), rect.Left + DialogPad, y + 12, _subTextPaint);
 
             // 右下角常驻安装按钮：没装 = 安装，已装 = 已安装（灰掉点击），禁用态 = 启用。
                 var local = MatchLocalPlugin(mp);
@@ -2369,7 +2369,7 @@ namespace NotchPeninsula
             string summary = _rateCount > 0 ? $"{FormatScore(_rateAverage)} 分 · {_rateCount} 人评分" : "还没有人评分";
             if (_rateLoading) summary = "正在读取…";
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText(summary, rect.Left + DialogPad, y + 12, _subTextPaint);
+            canvas.DrawText(L.T(summary), rect.Left + DialogPad, y + 12, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
 
             double shown = _rateStars > 0 ? _rateStars : _rateMine;
@@ -2470,8 +2470,8 @@ namespace NotchPeninsula
                     _subTextPaint.Color = isLink
                         ? (_loadFailedLinkHovered ? AccentText : AccentFill(false))
                         : Neutral(200);
-                    canvas.DrawText(text, x, lineY, _subTextPaint);
-                    x += _subTextPaint.MeasureText(text);
+                    canvas.DrawText(L.T(text), x, lineY, _subTextPaint);
+                    x += _subTextPaint.MeasureText(L.T(text));
                 }
             }
 
@@ -2530,10 +2530,10 @@ namespace NotchPeninsula
             if (!askDir)
             {
                 _subTextPaint.Color = Neutral(200);
-                canvas.DrawText(TruncateText($"确定要卸载「{name}」吗？", _subTextPaint, DialogInnerW),
+                canvas.DrawText(L.T(TruncateText($"确定要卸载「{name}」吗？", _subTextPaint, DialogInnerW)),
                     rect.Left + DialogPad, bodyY + 12, _subTextPaint);
                 _subTextPaint.Color = SecondaryText;
-                canvas.DrawText(TruncateText("插件文件会移入回收站，之后可以重新导入。", _subTextPaint, DialogInnerW),
+                canvas.DrawText(L.T(TruncateText("插件文件会移入回收站，之后可以重新导入。", _subTextPaint, DialogInnerW)),
                     rect.Left + DialogPad, bodyY + 12 + DialogLineH, _subTextPaint);
                 _subTextPaint.Color = SecondaryText;
 
@@ -2542,12 +2542,12 @@ namespace NotchPeninsula
             }
 
             _subTextPaint.Color = Neutral(200);
-            canvas.DrawText(TruncateText("这个插件登记了它创建的数据目录：", _subTextPaint, DialogInnerW),
+            canvas.DrawText(L.T(TruncateText("这个插件登记了它创建的数据目录：", _subTextPaint, DialogInnerW)),
                 rect.Left + DialogPad, bodyY + 12, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
-            canvas.DrawText(TruncateText(_uninstallDir, _subTextPaint, DialogInnerW),
+            canvas.DrawText(L.T(TruncateText(_uninstallDir, _subTextPaint, DialogInnerW)),
                 rect.Left + DialogPad, bodyY + 12 + DialogLineH, _subTextPaint);
-            canvas.DrawText(TruncateText("删除后无法恢复；点「保留」只卸载插件。", _subTextPaint, DialogInnerW),
+            canvas.DrawText(L.T(TruncateText("删除后无法恢复；点「保留」只卸载插件。", _subTextPaint, DialogInnerW)),
                 rect.Left + DialogPad, bodyY + 12 + DialogLineH * 2, _subTextPaint);
             _subTextPaint.Color = SecondaryText;
 
@@ -2592,7 +2592,7 @@ namespace NotchPeninsula
             if (total == 0)
             {
                 _dynamicTextPaint.Color = SecondaryText;
-                canvas.DrawText(emptyText!, x + 12, dY + DROPDOWN_PAD_Y + 18, _dynamicTextPaint);
+                canvas.DrawText(L.T(emptyText!), x + 12, dY + DROPDOWN_PAD_Y + 18, _dynamicTextPaint);
                 _dynamicTextPaint.Color = _fgColor;
                 return;
             }
@@ -2626,12 +2626,12 @@ namespace NotchPeninsula
                 }
 
                 bool builtin = builtinFlags != null && i < builtinFlags.Length && builtinFlags[i];
-                float tagW = builtin ? _subTextPaint.MeasureText("内置") + 14f : 0f;
+                float tagW = builtin ? _subTextPaint.MeasureText(L.T("内置")) + 14f : 0f;
                 float nameMaxW = x + w - 12f - textX - (tagW > 0f ? tagW + 8f : 0f);
                 string shown = TruncateText(options[i], _dynamicTextPaint, nameMaxW);
-                float nameW = _dynamicTextPaint.MeasureText(shown);
+                float nameW = _dynamicTextPaint.MeasureText(L.T(shown));
                 _dynamicTextPaint.Color = i == dimmedIndex ? DisabledText : selected ? AccentText : _fgColor;
-                canvas.DrawText(shown, textX, rowTop + 18f, _dynamicTextPaint);
+                canvas.DrawText(L.T(shown), textX, rowTop + 18f, _dynamicTextPaint);
                 _dynamicTextPaint.Color = _fgColor;
 
                 if (builtin)
