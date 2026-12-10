@@ -34,6 +34,14 @@ namespace NotchPeninsula
             public string Tags = "";         // 标签（" · " 连接，详情弹窗里显示）
         }
 
+        // Notchy fork: the upstream plugin market downloads plugin DLLs from a third-party
+        // server and loads them into the process. Off in this fork: no request is made to the
+        // market, ratings or downloads. Plugins are installed from a local .dll/.zip (Import).
+        internal static readonly bool MarketEnabled = false;
+
+        internal const string MarketDisabledMessage =
+            "Plugin market is disabled in Notchy. Install plugins from a local .dll or .zip (Import).";
+
         private const string MarketApiUrl = "https://nps.georgewu.top/admin/api.php";
         private const string MarketApiBase = "https://nps.georgewu.top";
 
@@ -502,6 +510,14 @@ namespace NotchPeninsula
         {
             if (_marketTriedFetch || _marketFetching) return;
             _marketTriedFetch = true;
+            if (!MarketEnabled)
+            {
+                _marketPlugins = new List<MarketPlugin>();
+                _marketError = MarketDisabledMessage;
+                _marketDataDirty = true;
+                InvalidateMarketUpdateCount();
+                return;
+            }
             _marketFetching = true;
             _marketError = "";
 
@@ -1111,6 +1127,7 @@ namespace NotchPeninsula
 
         private void OpenRateDialog(MarketPlugin mp, bool render = true)
         {
+            if (!MarketEnabled) return;
             _marketDialog = MarketDialog.Rate;
             // 漏了它弹窗会因为「拿不到插件」被当成失效而直接关掉。
             _marketDialogIndex = IndexOfMarketView(mp);
@@ -1160,6 +1177,7 @@ namespace NotchPeninsula
 
         private void SubmitRating(MarketPlugin mp, double stars)
         {
+            if (!MarketEnabled) return;
             if (_rateLoading || _rateMine > 0) return;
             _rateLoading = true;
             _rateStatus = "正在提交评分…";
@@ -1565,6 +1583,7 @@ namespace NotchPeninsula
 
         private void StartMarketInstall(MarketPlugin mp, bool ignoreMinVersion = false)
         {
+            if (!MarketEnabled) return;
             if (_marketBusyId.Length > 0) return;   // 同一时刻只允许一个下载任务
 
             // 市场清单同样只认 dll / zip；坏条目在下载前就挡掉，别把 exe 之类的文件拖进 plugins。

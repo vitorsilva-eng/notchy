@@ -18,6 +18,11 @@ Host changes are kept small so upstream can still be merged (see PLAN.md §4.3).
   (Chime, Done, Glass, Pop, Rise, Soft).
 - **CI.** `.github/workflows/notchy-build.yml` builds and publishes on every push/PR. The upstream
   star-history workflow only runs in the upstream repository.
+- **Plugin market disabled** (`ConsoleWindow.MarketEnabled = false`). Upstream's market lists,
+  downloads and loads plugin DLLs from `nps.georgewu.top` and posts ratings there. With the flag
+  off, the market tab shows a message instead of fetching, and install, rating and the "open
+  marketplace" link do nothing. Local plugins still install through Import (.dll / .zip) or by
+  copying into `plugins\`.
 - **Not changed yet** (see "Network calls" below).
 
 ## Network calls made by the upstream code (review pending)
@@ -27,7 +32,7 @@ Found while rebranding; left as-is in phase 0:
 | Endpoint | Purpose |
 |---|---|
 | `api.georgewu.top/nps-dsous/v1/rules` | Remote rules for detecting dead media sessions (built-in fallback exists) |
-| `nps.georgewu.top` (`/market`, `/plugins.php`, `/admin/api.php`) | Plugin market: downloads third-party plugin DLLs |
+| `nps.georgewu.top` (`/market`, `/plugins.php`, `/admin/api.php`) | Plugin market (now disabled) |
 | `music.163.com`, `c.y.qq.com`, `y.gtimg.cn`, `api.vkeys.cn`, `lrclib.net` | Lyrics and album art lookups |
 | `api.github.com/repos/GEORGEWWWU/...`, `gh-proxy.org` mirrors | Update check (now disabled) |
 

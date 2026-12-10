@@ -1602,6 +1602,8 @@ public sealed class PluginManager
 
     public void OpenMarketplace()
     {
+        // Notchy fork: plugin market disabled (see ConsoleWindow.MarketEnabled).
+        if (!NotchPeninsula.ConsoleWindow.MarketEnabled) { Logger.Info("[Notchy] plugin market disabled"); return; }
         try { Process.Start(new ProcessStartInfo(MarketplaceUrl) { UseShellExecute = true }); }
         catch (Exception ex) { Logger.Error("[PluginManager] 打开插件市场失败", ex); }
     }
