@@ -217,7 +217,7 @@ namespace NotchPeninsula
                 // 复原：下面别处还会用全局图标色
                 _mediaIconPaint.Color = _currentTextColor.WithAlpha(alpha);
             }
-            else if (bars is { Length: > 0 })
+            else if (SpectrumEnabled && bars is { Length: > 0 })
             {
                 int bandCount = Math.Min(SpectrumBandCount, bars.Length);
                 float barWidth = 2f;
@@ -395,7 +395,7 @@ namespace NotchPeninsula
 
             canvas.Restore();   // 结束文字裁切
 
-            if (bars is { Length: > 0 })
+            if (SpectrumEnabled && bars is { Length: > 0 })
             {
                 int bandCount = Math.Min(SpectrumBandCount, bars.Length);
                 float step = bandCount >= 6 ? 4.2f : 4.5f;

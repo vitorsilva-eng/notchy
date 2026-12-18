@@ -14,7 +14,7 @@ namespace NotchPeninsula
 
         private const float SPEC_PERS_ROW0_Y = 42f;
         private const float SPEC_PERS_ROW_H = 32f;
-        private const int SpecPersRowCount = 5;
+        private const int SpecPersRowCount = 6; // Notchy: row 0 = spectrum on/off
         private const float SPEC_PERS_CARD_H = SPEC_PERS_ROW0_Y + SpecPersRowCount * SPEC_PERS_ROW_H + CARD_BOTTOM_PAD;
 
         private const float PERS_CARD_RESET_W = 72f;
@@ -107,9 +107,16 @@ namespace NotchPeninsula
                 card.Right - 16f - PERS_SLIDER_VALUE_W, y + 12f);
         }
 
+        // Notchy: row 0 of the spectrum card is the on/off switch; the original rows sit one row lower.
+        private SKRect SpectrumEnableSwitchRect(SKRect card)
+        {
+            float midY = card.Top + SPEC_PERS_ROW0_Y + 14f;
+            return new SKRect(card.Right - 16f - 42f, midY - TOGGLE_TRACK_H / 2f, card.Right - 16f, midY + TOGGLE_TRACK_H / 2f);
+        }
+
         private SKRect SpectrumBandSegRect(SKRect card)
         {
-            float y = card.Top + SPEC_PERS_ROW0_Y + 2f;
+            float y = card.Top + SPEC_PERS_ROW0_Y + SPEC_PERS_ROW_H + 2f;
             const float w = 144f;
             return new SKRect(card.Right - 16f - w, y, card.Right - 16f, y + 24f);
         }
@@ -117,13 +124,13 @@ namespace NotchPeninsula
         private SKRect SpectrumColorDropdownRect()
         {
             GetAdaptivePersonalizeCards(out _, out var specCard, out _);
-            float y = specCard.Top + SPEC_PERS_ROW0_Y + SPEC_PERS_ROW_H + 1f;
+            float y = specCard.Top + SPEC_PERS_ROW0_Y + 2 * SPEC_PERS_ROW_H + 1f;
             return new SKRect(specCard.Right - 16f - PERSONALIZE_DD_W, y, specCard.Right - 16f, y + PERSONALIZE_DD_H);
         }
 
         private SKRect SpectrumSliderTrack(SKRect card, int sliderIndex)
         {
-            int row = sliderIndex + 2;
+            int row = sliderIndex + 3;
             float y = card.Top + SPEC_PERS_ROW0_Y + row * SPEC_PERS_ROW_H + 14f;
             return new SKRect(card.Left + 16f + PERS_SLIDER_LABEL_W, y - 12f,
                 card.Right - 16f - PERS_SLIDER_VALUE_W, y + 12f);
@@ -247,19 +254,24 @@ namespace NotchPeninsula
             canvas.DrawText(L.T("律动频谱"), card.Left + 16f, card.Top + 26f, _uiTextPaint);
             DrawSettingsButton(canvas, SpectrumPersResetRect(card), "恢复默认", _hoveredSpectrumPersReset);
 
-            // 行 0：频谱段数（4段 / 5段 / 6段 分段按钮）
+            // Notchy 行 0：频谱开关（默认关：关时不开 WASAPI 回环捕获）
+            var swRect = SpectrumEnableSwitchRect(card);
+            canvas.DrawText(L.T("显示律动频谱"), card.Left + 16f, swRect.MidY + 4.5f, _uiTextPaint);
+            DrawSettingsSwitch(canvas, swRect, Renderer.SpectrumEnabled, false);
+
+            // 行 1：频谱段数（4段 / 5段 / 6段 分段按钮）
             var segRect = SpectrumBandSegRect(card);
             canvas.DrawText(L.T("频谱段数"), card.Left + 16f, segRect.MidY + 4.5f, _uiTextPaint);
             int selectedBand = Math.Clamp(Renderer.SpectrumBandCount - Renderer.SpectrumBandCountMin, 0, SpectrumBandLabels.Length - 1);
             DrawSegmented(canvas, segRect.Left, segRect.Top, segRect.Width, segRect.Height,
                 SpectrumBandLabels, selectedBand, _hoveredSpectrumBand);
 
-            // 行 1：频谱颜色（下拉框）
+            // 行 2：频谱颜色（下拉框）
             var ddRect = SpectrumColorDropdownRect();
             canvas.DrawText(L.T("频谱颜色"), card.Left + 16f, ddRect.MidY + 4.5f, _uiTextPaint);
             DrawPersonalizeDropdown(canvas, DropdownKind.SpectrumColor);
 
-            // 行 2~4：灵敏度 / 触发阈值 / 回落速度（滑杆）
+            // 行 3~5：灵敏度 / 触发阈值 / 回落速度（滑杆）
             for (int i = 0; i < SpectrumSliderLabels.Length; i++)
             {
                 var track = SpectrumSliderTrack(card, i);
@@ -326,6 +338,15 @@ namespace NotchPeninsula
             {
                 Renderer.ResetSpectrumPersonalize();
                 _hoveredSpectrumPersReset = false;
+                Render();
+                return true;
+            }
+
+            if (y >= TITLE_BAR_HEIGHT && y < ContentBottom && SpectrumEnableSwitchRect(specCard).Contains(x, y))
+            {
+                Renderer.SpectrumEnabled = !Renderer.SpectrumEnabled;
+                Program.SaveSetting(Renderer.SpectrumEnabledKey, Renderer.SpectrumEnabled ? 1 : 0);
+                NotchWindow.ApplySpectrumEnabled();
                 Render();
                 return true;
             }

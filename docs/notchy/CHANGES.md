@@ -102,6 +102,29 @@ both "keep out of history" markers honoured, 20 rapid copies by another app with
 capture in 79 ms; preview decoded at 360 px. With HA, focus, clipboard, screenshot and status on:
 0.38 % CPU over 60 s, 37–40 MB private, no child process.
 
+## Startup hang fix and spectrum switch (2026-12-18)
+
+- **Startup hang fixed.** `AudioAnalyzer` opened the WASAPI loopback capture in its constructor,
+  on the UI thread, before the island window existed. `AudioClient.Initialize` sometimes blocks for
+  a long time when the output endpoint is busy (app.log of 2026-12-10: one start waited 8 minutes,
+  then failed with `E_INVALIDARG`; others waited 6–20 s). During the wait the process was alive,
+  used ~0 % CPU and had no window. All Core Audio work of the analyser (device and volume
+  subscriptions, capture start, restarts, release) now runs on its own MTA thread
+  (`NPS-AudioCapture`); the constructor and `SetEnabled` never block. Check: 20 starts in a row with
+  the spectrum off and 20 with it on all created the window (median 1.3 s / 1.1 s, max 3.5 s).
+- **Spectrum on/off switch, off by default** ("Mostrar espectro", first row of the
+  "Espectro animado" card; registry `NotchySpectrumEnabled`). Off: the capture thread is never
+  started (switching off drops the capture and its Core Audio subscriptions), and the spectrum bars
+  are not drawn. "Ritmo de fundo" still runs, without audio input. With nothing playing, idle CPU
+  was about the same either way (off 0.40–0.42 %, on 0.41 %; the 0.38 % phase 2 figure is within
+  this machine's noise); off saves 5 threads, ~2.3 MB private memory, and the capture cost while
+  music plays.
+- **Still open:** the volume controller (`SystemSettingsManager`) still reads the default endpoint
+  on the UI thread at startup. It has always returned quickly (≤ 1.2 s; once it failed with
+  "element not found"), so it was left alone to keep the diff small. Rare process-wide pauses of
+  up to ~11 s were also seen during the test loops on a heavily loaded machine (UI thread and
+  thread pool both silent); the window always appeared afterwards.
+
 ## Network calls made by the upstream code
 
 | Endpoint | Purpose | In Notchy |

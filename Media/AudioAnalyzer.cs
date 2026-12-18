@@ -41,7 +41,6 @@ namespace NotchPeninsula
         private readonly ManualResetEventSlim _checkSignal = new(false); // 事件催促看门狗立即复核
         private readonly CancellationTokenSource _shutdown = new();
         private readonly CancellationToken _shutdownToken; // 取自 _shutdown，CTS 被 Dispose 后仍可安全读取
-        private Task? _watchdogTask;
         private volatile bool _disposed;
 
         // ---- Core Audio 事件订阅 ----
@@ -53,18 +52,49 @@ namespace NotchPeninsula
         private bool _systemEventsSubscribed;         // 订阅幂等守卫（见 SubscribeSystemEvents）
         private AudioSessionControl? _sessionControl; // 需持有引用，会话断开回调依赖它
 
-        public AudioAnalyzer()
+        // Notchy: spectrum on/off. All WASAPI / Core Audio COM work happens on the watchdog thread only.
+        // AudioClient.Initialize can block for seconds or minutes when the endpoint is busy
+        // (seen: 8 min, then E_INVALIDARG); doing it in the constructor froze the UI thread before the window existed.
+        private volatile bool _enabled;
+        private readonly object _workerLock = new();
+        private Thread? _worker;
+
+        public AudioAnalyzer(bool enabled)
         {
             _shutdownToken = _shutdown.Token;
             _notificationClient = new NotificationClient(this);
             _sessionEvents = new SessionEventsHandler(this);
+            SetEnabled(enabled);
+        }
 
-            SubscribeSystemEvents();
+        public bool Enabled => _enabled;
 
-            TryStartCapture(); // 首次就被独占占用也没关系，看门狗会持续补救
-
-            // 常驻看门狗：健康时只做极廉价的检查，失效时才重建捕获。
-            _watchdogTask = Task.Factory.StartNew(WatchdogLoop, TaskCreationOptions.LongRunning);
+        /// <summary>
+        /// Spectrum off: the worker drops the capture and the Core Audio subscriptions and sleeps.
+        /// Spectrum on: the worker (started lazily, MTA) subscribes and opens the loopback capture.
+        /// Never blocks the caller.
+        /// </summary>
+        public void SetEnabled(bool enabled)
+        {
+            if (_disposed) return;
+            _enabled = enabled;
+            if (enabled)
+            {
+                lock (_workerLock)
+                {
+                    if (_worker == null)
+                    {
+                        _worker = new Thread(WatchdogLoop) { IsBackground = true, Name = "NPS-AudioCapture" };
+                        _worker.SetApartmentState(ApartmentState.MTA);
+                        _worker.Start();
+                    }
+                }
+            }
+            else
+            {
+                ClearBars();
+            }
+            RequestCheck();
         }
 
         public void Dispose()
@@ -75,32 +105,45 @@ namespace NotchPeninsula
             try
             {
                 _shutdown.Cancel();
-                _checkSignal.Set();        // 立即唤醒看门狗，让它看到取消
-                _watchdogTask?.Wait(1000); // 等它退出，避免与下面的释放动作并发
-
-                try { _sessionControl?.UnRegisterEventClient(_sessionEvents); } catch { }
-                _sessionControl = null;
-                ReleaseCapture();
-
-                if (_endpointVolume != null && _volumeNotificationHandler != null)
+                _checkSignal.Set();       // 立即唤醒看门狗，让它看到取消并自行释放捕获/订阅
+                Thread? worker;
+                lock (_workerLock) worker = _worker;
+                if (worker == null)
                 {
-                    try { _endpointVolume.OnVolumeNotification -= _volumeNotificationHandler; } catch { }
+                    _checkSignal.Dispose();
+                    _shutdown.Dispose();
                 }
-                _volumeNotificationHandler = null;
-
-                try { _enumerator?.UnregisterEndpointNotificationCallback(_notificationClient); } catch { }
-                _enumerator = null;
-                _endpointVolume?.Dispose();
-                _endpointVolume = null;
-
-                _checkSignal.Dispose();
-                _shutdown.Dispose();
+                else if (!worker.Join(1000))
+                {
+                    Logger.Warn("音频看门狗 1s 内未退出（可能卡在 WASAPI 调用），进程退出时由系统回收");
+                }
                 Logger.Info("音频分析器已释放");
             }
             catch (Exception ex)
             {
                 Logger.Error("音频分析器释放资源异常", ex);
             }
+        }
+
+        // 仅在看门狗线程调用：释放捕获与全部 Core Audio 订阅。
+        private void ReleaseAll()
+        {
+            try { _sessionControl?.UnRegisterEventClient(_sessionEvents); } catch { }
+            _sessionControl = null;
+            ReleaseCapture();
+
+            if (_endpointVolume != null && _volumeNotificationHandler != null)
+            {
+                try { _endpointVolume.OnVolumeNotification -= _volumeNotificationHandler; } catch { }
+            }
+            _volumeNotificationHandler = null;
+
+            try { _enumerator?.UnregisterEndpointNotificationCallback(_notificationClient); } catch { }
+            _enumerator = null;
+            try { _endpointVolume?.Dispose(); } catch { }
+            _endpointVolume = null;
+            _systemEventsSubscribed = false;
+            ClearBars();
         }
 
         // ---- 捕获初始化 / 恢复 ----
@@ -176,7 +219,10 @@ namespace NotchPeninsula
             }
         }
 
-        public void EnsureCaptureAlive() => RequestCheck();
+        public void EnsureCaptureAlive()
+        {
+            if (_enabled) RequestCheck();
+        }
 
         private void RequestCheck()
         {
@@ -244,13 +290,39 @@ namespace NotchPeninsula
             long nextAttemptTicks = 0;
             long nextDeviceProbeTicks = DateTime.UtcNow.Ticks + DeviceProbeIntervalMs * TimeSpan.TicksPerMillisecond;
 
+            bool active = false;
+            try
+            {
             while (!_shutdownToken.IsCancellationRequested)
             {
                 try
                 {
+                    if (!_enabled)
+                    {
+                        if (active)
+                        {
+                            ReleaseAll();
+                            active = false;
+                            recovering = false;
+                            Logger.Info("律动频谱已关闭，音频捕获已释放");
+                        }
+                        _checkSignal.Wait(Timeout.Infinite); // 关闭时零轮询，等 SetEnabled / Dispose 唤醒
+                        _checkSignal.Reset();
+                        continue;
+                    }
+
+                    if (!active)
+                    {
+                        active = true;
+                        SubscribeSystemEvents();
+                        TryStartCapture(); // 首次就被独占占用也没关系，下面的循环会持续补救
+                        nextAttemptTicks = DateTime.UtcNow.Ticks + RestartAttemptIntervalMs * TimeSpan.TicksPerMillisecond;
+                        continue;
+                    }
+
                     bool signaled = _checkSignal.Wait(HealthCheckIntervalMs);
                     _checkSignal.Reset();
-                    if (_shutdownToken.IsCancellationRequested) break; // 退出前不再动捕获
+                    if (_shutdownToken.IsCancellationRequested || !_enabled) continue; // 退出/关闭前不再重建捕获
 
                     if (DateTime.UtcNow.Ticks >= nextDeviceProbeTicks)
                     {
@@ -292,6 +364,13 @@ namespace NotchPeninsula
                     ReleaseCapture();
                     Thread.Sleep(HealthCheckIntervalMs); // 异常持续时避免变成紧循环
                 }
+            }
+            }
+            finally
+            {
+                ReleaseAll();
+                try { _checkSignal.Dispose(); } catch { }
+                try { _shutdown.Dispose(); } catch { }
             }
         }
 

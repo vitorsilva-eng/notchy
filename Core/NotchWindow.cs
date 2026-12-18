@@ -481,7 +481,7 @@ namespace NotchPeninsula
             audio = new SystemSettingsManager();
             _dispatcher = Dispatcher.CurrentDispatcher;
             _media = new MediaController();
-            _audioAnalyzer = new AudioAnalyzer();
+            _audioAnalyzer = new AudioAnalyzer(Renderer.SpectrumEnabled); // 不在 UI 线程碰 WASAPI，见 AudioAnalyzer
             _wndProcDelegate = WndProcSafe;
 
             var wc = new Win32.WNDCLASS
@@ -960,6 +960,9 @@ namespace NotchPeninsula
         private static NotchWindow? _instanceForExit;
 
         private static NotchWindow? _liveInstance;
+
+        /// <summary>Notchy: apply the spectrum on/off setting (opens or drops the WASAPI loopback capture).</summary>
+        internal static void ApplySpectrumEnabled() => _liveInstance?._audioAnalyzer.SetEnabled(Renderer.SpectrumEnabled);
 
         // 抓屏线程发布新背板后用它把渲染线程从等待里立刻叫醒：
         // 不叫的话新背景要白等到下一个刷新周期（60Hz 最多 16.7ms），

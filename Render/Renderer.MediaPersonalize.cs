@@ -77,6 +77,16 @@ namespace NotchPeninsula
         }
 
         // ---- 律动频谱深度个性化 ----
+        // Notchy: spectrum on/off, off by default (lightweight budget, docs/notchy/PLAN.md §3.7/§5.1).
+        // Off = no WASAPI loopback capture at all and no bars drawn.
+        internal const string SpectrumEnabledKey = "NotchySpectrumEnabled";
+        private static volatile bool _spectrumEnabled;
+        public static bool SpectrumEnabled
+        {
+            get => _spectrumEnabled;
+            set => _spectrumEnabled = value;
+        }
+
         internal const string SpectrumBandCountKey = "SpectrumBandCount";
         internal const string SpectrumColorModeKey = "SpectrumColorMode";
         internal const string SpectrumSensitivityKey = "SpectrumSensitivity";
@@ -159,6 +169,7 @@ namespace NotchPeninsula
             MediaCoverOffsetX = ReadIntSetting(key, MediaCoverOffsetXKey, 0);
             MediaCoverOffsetY = ReadIntSetting(key, MediaCoverOffsetYKey, 0);
 
+            SpectrumEnabled = ReadIntSetting(key, SpectrumEnabledKey, 0) != 0;
             SpectrumBandCount = ReadIntSetting(key, SpectrumBandCountKey, SpectrumBandCountDefault);
             SpectrumColorMode = (MediaSpectrumColorMode)ReadIntSetting(key, SpectrumColorModeKey, (int)MediaSpectrumColorMode.White);
             SpectrumSensitivity = ReadIntSetting(key, SpectrumSensitivityKey, SpectrumSensitivityDefault);
