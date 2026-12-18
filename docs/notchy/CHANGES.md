@@ -82,6 +82,26 @@ messages at all from the busy unsubscribed sensors. Not yet tested against the r
 (`homeassistant.local` did not resolve from this PC during the work). The timer → HA scene hook
 waits for the focus timer (phase 2).
 
+## Phase 2: local modules (plugin 0.2.0)
+
+Three more Hub modules, each off by default (PLAN.md §3.8–3.10).
+
+| Module | Files | What it does |
+|---|---|---|
+| Focus timer | `Modules/Focus/` | 25/5, 50/10 or custom (±5 min); pause, skip, stop. A 1 s timer exists only while a phase runs. Focus end → reminder, break starts; break end → reminder (click starts another block). The running phase survives a restart. Sessions in `hub\focus.csv`, "today" total on the page. "Casa no foco": at start switch an HA light/switch on (or run a scene/script), at the end switch it off, through `HaRest` (REST, works with or without the HA module on) |
+| Clipboard history | `Modules/Clipboard/` | `AddClipboardFormatListener` on a message-only window on its own thread. Skips items marked to stay out of history (`ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory = 0`, `Clipboard Viewer Ignore`) and Notchy's own copies. Text and images encrypted with DPAPI (`Core/Dpapi.cs`) in `hub\clips`; 50 texts / 20 images unpinned, 24 h expiry; pin, ×, "Limpar". Thumbnails decoded off the render thread, dropped after 30 s unused |
+| Screenshots | `Modules/Screenshot/` | "Recortar" opens `ms-screenclip:`; "Tela inteira" captures the monitor under the mouse (GDI), saves to the Windows Screenshots folder and copies. A `FileSystemWatcher` keeps the newest capture: Copiar / Abrir / Pasta / drag out |
+
+Not done here: the media "tuning" item. The spectrum's WASAPI capture has no off switch in the host;
+adding one changes host audio code, the same area as the intermittent startup hang, so the two go
+together.
+
+Tests: focus transitions, reminder, CSV and redraw rate with a fake host; clipboard store
+(dedupe, caps, pin, clear, reload, nothing readable on disk); live clipboard: copies recorded,
+both "keep out of history" markers honoured, 20 rapid copies by another app with no failure;
+capture in 79 ms; preview decoded at 360 px. With HA, focus, clipboard, screenshot and status on:
+0.38 % CPU over 60 s, 37–40 MB private, no child process.
+
 ## Network calls made by the upstream code
 
 | Endpoint | Purpose | In Notchy |
