@@ -3,6 +3,7 @@ using Notchy.Hub.Modules.Focus;
 using Notchy.Hub.Modules.HomeAssistant;
 using Notchy.Hub.Modules.Screenshot;
 using Notchy.Hub.Modules.Status;
+using Notchy.Hub.Modules.Todoist;
 
 namespace Notchy.Hub.Core;
 
@@ -20,6 +21,7 @@ internal static class ModuleCatalog
         new(FocusModule.ModuleKey, "Foco", "Timer de foco", ctx => new FocusModule(ctx)),
         new(ClipboardModule.ModuleKey, "Área de transferência", "Histórico da área de transferência", ctx => new ClipboardModule(ctx)),
         new(ScreenshotModule.ModuleKey, "Captura de tela", "Capturas de tela", ctx => new ScreenshotModule(ctx)),
+        new(TodoistModule.ModuleKey, "Todoist", "Todoist", ctx => new TodoistModule(ctx)),
         new("status", "Notchy Hub", "Status do Hub (diagnóstico)", ctx => new StatusModule(ctx)),
     ];
 }
