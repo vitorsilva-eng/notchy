@@ -1,5 +1,6 @@
 using Notchy.Hub.Modules.Clipboard;
 using Notchy.Hub.Modules.Focus;
+using Notchy.Hub.Modules.Google;
 using Notchy.Hub.Modules.HomeAssistant;
 using Notchy.Hub.Modules.Screenshot;
 using Notchy.Hub.Modules.Status;
@@ -22,6 +23,8 @@ internal static class ModuleCatalog
         new(ClipboardModule.ModuleKey, "Área de transferência", "Histórico da área de transferência", ctx => new ClipboardModule(ctx)),
         new(ScreenshotModule.ModuleKey, "Captura de tela", "Capturas de tela", ctx => new ScreenshotModule(ctx)),
         new(TodoistModule.ModuleKey, "Todoist", "Todoist", ctx => new TodoistModule(ctx)),
+        new(GmailModule.ModuleKey, "Gmail", "Gmail", ctx => new GmailModule(ctx)),
+        new(CalendarModule.ModuleKey, "Agenda", "Google Agenda", ctx => new CalendarModule(ctx)),
         new("status", "Notchy Hub", "Status do Hub (diagnóstico)", ctx => new StatusModule(ctx)),
     ];
 }
