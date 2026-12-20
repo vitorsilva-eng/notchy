@@ -125,6 +125,18 @@ capture in 79 ms; preview decoded at 360 px. With HA, focus, clipboard, screensh
   up to ~11 s were also seen during the test loops on a heavily loaded machine (UI thread and
   thread pool both silent); the window always appeared afterwards.
 
+## Hide in borderless full screen (2026-12-20)
+
+Upstream's "Ocultar em tela cheia" asks Windows (`SHQueryUserNotificationState`), which reports
+exclusive full screen and presentations but not "borderless windowed" games such as League of
+Legends, so the island stayed on top of them. `Core/FullscreenDetector.cs` adds a second test to the
+same 0.8 s probe: the foreground window has no title bar and covers the island's monitor. Desktop,
+taskbar, Task View and normal windows (maximized ones included) are ignored. Host diff: two lines in
+`Core/NotchWindow.cs`. Still needs "Ocultar automaticamente" and "Ocultar em tela cheia" on.
+
+Tests: borderless window covering the monitor → hidden; larger than the monitor → hidden; half the
+screen → shown; maximized normal window → shown; captioned window covering the monitor → shown.
+
 ## Network calls made by the upstream code
 
 | Endpoint | Purpose | In Notchy |

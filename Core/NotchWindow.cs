@@ -170,6 +170,8 @@ namespace NotchPeninsula
                 _isFullscreenCached = state == Win32.QUNS_BUSY                    // 全屏应用 / 演示文稿设置
                                    || state == Win32.QUNS_RUNNING_D3D_FULL_SCREEN // 独占模式全屏 D3D
                                    || state == Win32.QUNS_PRESENTATION_MODE;      // 演示文稿模式
+                // Notchy: borderless windowed games (League of Legends and the like) are not reported above.
+                if (!_isFullscreenCached) _isFullscreenCached = FullscreenDetector.IsBorderlessFullscreen(InstanceHandle);
             }
             catch { _isFullscreenCached = false; }
         }
