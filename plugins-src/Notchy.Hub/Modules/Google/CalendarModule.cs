@@ -30,6 +30,7 @@ internal sealed partial class CalendarModule : INotchyModule
     private readonly Timer _tick;
     private volatile CalEvent[] _events = [];
     private DateTime? _lastOkUtc;
+    private string? _errorText;   // set when Google answered 403 (API off in the Cloud project)
     private bool _error, _loaded;
     private volatile bool _disposed;
     private string _pillLabel = "";
@@ -71,11 +72,15 @@ internal sealed partial class CalendarModule : INotchyModule
             _events = Parse(doc.RootElement);
             _lastOkUtc = DateTime.UtcNow;
             _error = false;
+            _errorText = null;
             _loaded = true;
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _error = true;
+            _errorText = ex is HttpRequestException { StatusCode: System.Net.HttpStatusCode.Forbidden }
+                ? "A Google Calendar API está desativada no projeto do Google Cloud."
+                : null;
             throw;
         }
         finally
@@ -210,7 +215,7 @@ internal sealed partial class CalendarModule : INotchyModule
 
     private string StatusText()
     {
-        if (_error) return "Sem conexão · tentando de novo";
+        if (_error) return _errorText ?? "Sem conexão · tentando de novo";
         if (_lastOkUtc is { } t) return "Atualizado " + t.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
         return "Carregando…";
     }
@@ -326,7 +331,7 @@ internal sealed partial class CalendarModule : INotchyModule
 
             using var body = Ui.TextPaint(12f, sub.WithAlpha(a));
             if (GoogleUi.AccountMessage(m._auth) is { } msg) canvas.DrawText(Ui.Ellipsize(msg, body, LayoutW - 2 * PadX), PadX, Top + 24f, body);
-            else if (_shown.Length == 0) canvas.DrawText(m._loaded ? "Nada na agenda nas próximas 24 horas." : "Carregando…", PadX, Top + 24f, body);
+            else if (_shown.Length == 0) canvas.DrawText(m._error ? m.StatusText() : m._loaded ? "Nada na agenda nas próximas 24 horas." : "Carregando…", PadX, Top + 24f, body);
 
             using var rowBg = new SKPaint { IsAntialias = true, Color = text.WithAlpha((byte)(a * 0.07f)) };
             using var name = Ui.TextPaint(12.5f, text.WithAlpha(a), TextWeight.SemiBold);

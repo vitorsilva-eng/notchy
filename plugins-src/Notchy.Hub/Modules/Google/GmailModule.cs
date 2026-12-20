@@ -28,6 +28,7 @@ internal sealed class GmailModule : INotchyModule
     private volatile int _unread = -1;
     private string? _email;
     private DateTime? _lastOkUtc;
+    private string? _errorText;   // set when Google answered 403 (API off in the Cloud project)
     private bool _error;
     private volatile bool _disposed;
     private string _pillLabel = "";
@@ -89,10 +90,14 @@ internal sealed class GmailModule : INotchyModule
             _unread = unread;
             _lastOkUtc = DateTime.UtcNow;
             _error = false;
+            _errorText = null;
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _error = true;
+            _errorText = ex is HttpRequestException { StatusCode: System.Net.HttpStatusCode.Forbidden }
+                ? "A Gmail API está desativada no projeto do Google Cloud."
+                : null;
             throw;
         }
         finally { Changed(); }
@@ -148,7 +153,7 @@ internal sealed class GmailModule : INotchyModule
 
     private string StatusText()
     {
-        if (_error) return "Sem conexão · tentando de novo";
+        if (_error) return _errorText ?? "Sem conexão · tentando de novo";
         if (_lastOkUtc is { } t) return "Atualizado " + t.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
         return "Carregando…";
     }
@@ -269,7 +274,7 @@ internal sealed class GmailModule : INotchyModule
 
             using var body = Ui.TextPaint(12f, sub.WithAlpha(a));
             if (GoogleUi.AccountMessage(m._auth) is { } msg) canvas.DrawText(Ui.Ellipsize(msg, body, LayoutW - 2 * PadX), PadX, Top + 24f, body);
-            else if (_shown.Length == 0) canvas.DrawText(m._unread < 0 ? "Carregando…" : "Nenhum e-mail não lido na caixa de entrada.", PadX, Top + 24f, body);
+            else if (_shown.Length == 0) canvas.DrawText(m._error ? m.StatusText() : m._unread < 0 ? "Carregando…" : "Nenhum e-mail não lido na caixa de entrada.", PadX, Top + 24f, body);
 
             var now = DateTime.Now;
             using var rowBg = new SKPaint { IsAntialias = true, Color = text.WithAlpha((byte)(a * 0.07f)) };
