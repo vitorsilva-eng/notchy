@@ -102,6 +102,31 @@ both "keep out of history" markers honoured, 20 rapid copies by another app with
 capture in 79 ms; preview decoded at 360 px. With HA, focus, clipboard, screenshot and status on:
 0.38 % CPU over 60 s, 37–40 MB private, no child process.
 
+## Phase 4: productivity modules (plugin 0.3.0, 2026-12-21)
+
+Three more Hub modules, each off by default, plus one Google sign-in shared by two of them.
+
+| Module | Files | What it does |
+|---|---|---|
+| Todoist | `Modules/Todoist/` | Today + overdue tasks (overdue first, then time, then priority). Incremental `api/v1/sync` every 2 min with a sync token; state DPAPI-encrypted in `hub\todoist\state.bin`. Circle completes (`item_close`, optimistic), text opens the task; "Adicionar" uses quick add (natural dates, `#project`, `p1`). Token in the vault (`Notchy/todoist/token`) |
+| Google sign-in | `Modules/Google/GoogleAuth.cs`, `GoogleSetupWindow.cs`, `GoogleUi.cs` | OAuth for an installed app: PKCE S256 + `state`, loopback redirect on 127.0.0.1 with a random port, 5 min timeout, read-only scopes (`gmail.readonly`, `calendar.readonly`). The user's own Cloud client (paste the downloaded JSON); client ID, secret and refresh token in the vault. Expired or revoked grant → back to "Entrar"; "Sair" revokes |
+| Gmail | `Modules/Google/GmailModule.cs` | Unread conversations in the inbox (`labels/INBOX?fields=threadsUnread`) and the 5 newest unread (`messages.list` + metadata only for new ids) every 3 min. Nothing written to disk. Click opens the thread in the browser |
+| Google Agenda | `Modules/Google/CalendarModule.cs` | Next 24 h of the primary calendar every 5 min; declined and cancelled events skipped. Pill: next meeting ("em 12 min", "Agora"). Reminder 5 min before, click joins (Meet, or a Teams/Zoom/Meet link found in the location or description) |
+
+Deviations from PLAN.md: Calendar re-reads a 24 h window instead of `nextSyncToken` (Google does not
+allow a sync token together with `timeMin`/`timeMax`); Gmail reads the label count and a short list
+instead of `history.list`. Both are one or two small requests per poll. A 403 from Google (API off
+in the Cloud project) is shown as such on the page instead of "Sem conexão". Not built: the
+"focus on this task" link from Todoist to the focus timer.
+
+Tests: Todoist sync with fake data (full, incremental complete/move/delete, encrypted state reload);
+calendar parsing (declined, cancelled, all-day, Meet and Teams links); sender parsing; client JSON
+parsing; loopback redirect (success, wrong state, access denied, other paths 404). Live: the user
+signed in to Google and Todoist and confirmed Todoist and Agenda work. Gmail answered 403 because
+the Gmail API was not yet enabled in the user's Cloud project (pending on the user's side).
+Measured on the user's running instance (~2 min uptime, user working): 0.56–0.65 % CPU over three
+20 s windows, 46.1 MB private, 29 threads.
+
 ## Startup hang fix and spectrum switch (2026-12-18)
 
 - **Startup hang fixed.** `AudioAnalyzer` opened the WASAPI loopback capture in its constructor,
