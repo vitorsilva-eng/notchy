@@ -176,6 +176,22 @@ namespace NotchPeninsula
             catch { _isFullscreenCached = false; }
         }
 
+        // TEMP diagnostic (fix/fullscreen-borderless): one line per change in the hide inputs,
+        // written next to the exe so it can be read from outside the app's sandbox.
+        private string? _fsDiagLast;
+        private void FullscreenDiag(bool shouldHide, bool silentHiding)
+        {
+            if (!IsFullscreenAutoHideEnabled && !_isFullscreenCached && _fsDiagLast == null) return;
+            string line = $"auto={IsAutoHideEnabled} fsOpt={IsFullscreenAutoHideEnabled} fs={_isFullscreenCached} canHide={CanAutoHideNow} "
+                + $"hidden={Renderer.IslandHidden} manual={_isManuallyExpanded} mediaExp={Renderer.IsMediaExpanded} "
+                + $"detail={Renderer.HasActiveDetailPage} panel={LiveWindowHost.HasOpenPanel} toast={isToastActive} "
+                + $"drag={_media.IsDragging} silent={Renderer.SilentActive} silentHiding={silentHiding} "
+                + $"baseY={Renderer.IslandBaseY:0.##} shouldHide={shouldHide} targetY={_targetY:0.#} curY={_currentY:0.#} winHidden={_islandWindowHidden}";
+            if (line == _fsDiagLast) return;
+            _fsDiagLast = line;
+            try { System.IO.File.AppendAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "fullscreen-diag.log"), $"{DateTime.Now:HH:mm:ss.f} {line}\n"); } catch { }
+        }
+
         private static bool IsFullscreenHideActive => IsFullscreenAutoHideEffective && _isFullscreenCached;
 
         private bool CanAutoHideNow
@@ -1556,6 +1572,7 @@ namespace NotchPeninsula
 
                 bool shouldHide = (Renderer.IslandHidden || CanAutoHideNow || silentSlidOut)
                     && !_media.IsDragging && !HasAnyExpanded && !isToastActive;
+                FullscreenDiag(shouldHide, silentHiding);
 
                 float currentTopY = 12f * _currentStyleProgress;
                 float settledHeight = Math.Min(_currentHeight, _targetHeight);
