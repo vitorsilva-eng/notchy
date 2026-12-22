@@ -13,7 +13,7 @@ internal sealed class TextPromptWindow
     private static readonly SKRect FieldRect = new(20, 70, W - 20, 106);
     private static readonly SKRect OkRect = new(W - 196, 122, W - 112, 154);
     private static readonly SKRect CancelRect = new(W - 104, 122, W - 20, 154);
-    private const int MaxLen = 500;
+    private readonly int _maxLen;
 
     private readonly string _title, _hint, _placeholder, _okLabel;
     private readonly Action<string> _submit;
@@ -21,14 +21,14 @@ internal sealed class TextPromptWindow
     private IPluginWindow? _win;
     private bool _finished;
 
-    private TextPromptWindow(string title, string hint, string placeholder, string okLabel, Action<string> submit)
+    private TextPromptWindow(string title, string hint, string placeholder, string okLabel, Action<string> submit, int maxLength)
     {
-        _title = title; _hint = hint; _placeholder = placeholder; _okLabel = okLabel; _submit = submit;
+        _title = title; _hint = hint; _placeholder = placeholder; _okLabel = okLabel; _submit = submit; _maxLen = maxLength;
     }
 
-    public static void Show(IPluginHost host, string title, string hint, string placeholder, string okLabel, Action<string> submit)
+    public static void Show(IPluginHost host, string title, string hint, string placeholder, string okLabel, Action<string> submit, int maxLength = 500)
     {
-        var w = new TextPromptWindow(title, hint, placeholder, okLabel, submit);
+        var w = new TextPromptWindow(title, hint, placeholder, okLabel, submit, maxLength);
         w._win = host.CreateWindow("Notchy · " + title, (int)W, (int)H);
         w._win.SetDraw(w.Draw);
         w._win.SetMouse(w.OnDown, null, null);
@@ -42,11 +42,11 @@ internal sealed class TextPromptWindow
             case '\b': if (_text.Length > 0) _text.Length--; break;
             case '\r': Submit(); return;
             case '\u0016':
-                foreach (char ch in ClipboardText.Read() ?? "")
-                    if (!char.IsControl(ch) && _text.Length < MaxLen) _text.Append(ch);
+                foreach (char ch in (ClipboardText.Read() ?? "").ReplaceLineEndings(" ").Replace('\t', ' '))
+                    if (!char.IsControl(ch) && _text.Length < _maxLen) _text.Append(ch);
                 break;
             default:
-                if (!char.IsControl(c) && _text.Length < MaxLen) _text.Append(c);
+                if (!char.IsControl(c) && _text.Length < _maxLen) _text.Append(c);
                 break;
         }
         _win?.RequestRedraw();

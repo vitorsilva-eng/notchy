@@ -33,7 +33,10 @@ internal sealed class TodoistModule : INotchyModule
         _configured = ctx.Vault.Has(ModuleKey, TokenName);
         _client = new TodoistClient(ctx, () => ctx.Vault.Read(ModuleKey, TokenName));
         _client.Changed += OnChanged;
+        if (_configured) ctx.AddTask = AddTask;
     }
+
+    private Task<bool> AddTask(string title, string description) => _client.AddTaskAsync(title, description, _cts.Token);
 
     public string Key => ModuleKey;
     public TimeSpan PollInterval => TimeSpan.FromMinutes(2);
@@ -86,6 +89,7 @@ internal sealed class TodoistModule : INotchyModule
                 if (!saved) return;
                 _client.Reset();
                 _configured = true;
+                _ctx.AddTask = AddTask;
                 HubLog.Info("[todoist] token saved");
                 _ctx.Scheduler.RunSoon(ModuleKey);
                 OnChanged();
@@ -129,6 +133,7 @@ internal sealed class TodoistModule : INotchyModule
     public ValueTask DisposeAsync()
     {
         _disposed = true;
+        if (_ctx.AddTask == AddTask) _ctx.AddTask = null;
         _cts.Cancel();
         _client.Changed -= OnChanged;
         return ValueTask.CompletedTask;

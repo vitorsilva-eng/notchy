@@ -150,6 +150,33 @@ Measured on the user's running instance (~2 min uptime, user working): 0.56–0.
   up to ~11 s were also seen during the test loops on a heavily loaded machine (UI thread and
   thread pool both silent); the window always appeared afterwards.
 
+## Phase 5: AI (plugin 0.4.0)
+
+New module "Perguntar à IA" (`Modules/Ai`), off until switched on like the others.
+
+- **Providers** behind `IAiProvider`, all streaming, no SDK: Claude through the user's own `claude`
+  command (counts against their plan), Claude API (`claude-haiku-5-5`, `claude-sonnet-5-6`), Ollama on
+  this PC and Muse (Meta), the last two through one OpenAI-compatible class whose model list comes
+  from the service. API keys live only in Credential Manager.
+- **The `claude` command** is started per answer with no tools, no MCP servers, safe mode and no saved
+  session; the question goes through stdin. `ANTHROPIC_API_KEY`/`ANTHROPIC_AUTH_TOKEN` are removed from
+  its environment so it never bills an API key by accident.
+- **Asking:** Ctrl+Alt+P or "Perguntar". Files can be dropped on the collapsed island or the page
+  (text, images, PDF; PDF only with Claude). Images are shrunk to 1568 px first. "Colar" attaches the
+  clipboard, "Captura" the newest screenshot, and each e-mail on the Gmail page gets "Resumir", which
+  reads that one message's text on the click.
+- **After the answer:** copy, or create a Todoist task (question as title, answer as description).
+- **History:** last 20 exchanges, text only, in `hub\ai\history.bin`, encrypted with DPAPI. "Nova"
+  deletes it.
+- **Cost at idle:** no timer or polling; one thread blocked waiting for the hotkey while the module is on.
+- **Host contract:** `LazyWidget` now forwards `AcceptsFileDropWhenCollapsed`.
+- **Checked:** both HTTP formats against a local fake server (split UTF-8, 400/401, refusal, cut
+  stream, cancel), Ollama for real (text, image, follow-up; first text ~65 ms warm with `qwen2.5:3b`,
+  ~1.2 s with `gemma3:4b`, 9-29 s when the model still has to load).
+- **Not checked yet:** a real answer from Claude (the PC's `claude` login had expired and there is no
+  API key) or from Muse (no key; availability in Brazil unknown), and the hotkey and drop on the
+  running island. So the "< 1 s to first token" goal is only confirmed for a warm local model.
+
 ## Network calls made by the upstream code
 
 | Endpoint | Purpose | In Notchy |

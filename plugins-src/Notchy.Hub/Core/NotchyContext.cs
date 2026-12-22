@@ -30,6 +30,15 @@ internal sealed class NotchyContext : IDisposable
     /// <summary>%LOCALAPPDATA%\Notchy\hub — created on first write, removed (with the user's OK) on uninstall.</summary>
     public string DataDir { get; }
 
+    /// <summary>
+    /// Set while the AI module is on: (question, attachment name, attachment text). Lets another
+    /// module offer "ask about this" without knowing the AI module.
+    /// </summary>
+    public Action<string, string, string>? AskAi { get; set; }
+
+    /// <summary>Set while the Todoist module is on: (title, description) → true when the task was created.</summary>
+    public Func<string, string, Task<bool>>? AddTask { get; set; }
+
     private readonly Lazy<HttpClient> _http;
     private CountingHandler? _counter;
 

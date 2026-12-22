@@ -123,6 +123,20 @@ internal sealed class GmailModule : INotchyModule
         return new MailItem(id, thread, from, subject.Length == 0 ? "(sem assunto)" : subject, when);
     }
 
+    /// <summary>Reads one message's text (only on this click) and hands it to the AI module.</summary>
+    private async Task SummarizeAsync(MailItem item)
+    {
+        if (_ctx.AskAi is not { } ask) return;
+        try
+        {
+            using var doc = await _auth.GetJsonAsync(Api + $"messages/{Uri.EscapeDataString(item.Id)}?format=full&fields=payload", CancellationToken.None).ConfigureAwait(false);
+            string body = doc != null && doc.RootElement.TryGetProperty("payload", out var p) ? MailText.Extract(p) : "";
+            if (body.Length == 0) { HubLog.Info("[gmail] message without text"); return; }
+            ask("Resuma este e-mail em poucas linhas e diga se preciso fazer algo.", "E-mail", $"De: {item.From}\nAssunto: {item.Subject}\n\n{body}");
+        }
+        catch (Exception ex) { HubLog.Warn($"[gmail] summary: {ex.GetType().Name}"); }
+    }
+
     /// <summary>"Ana Silva &lt;ana@x.com&gt;" → "Ana Silva"; "ana@x.com" → "ana@x.com".</summary>
     internal static string SenderName(string from)
     {
@@ -248,6 +262,8 @@ internal sealed class GmailModule : INotchyModule
         private float Scale(SKRect rect) => Math.Min(Math.Min(rect.Width / LayoutW, rect.Height / LayoutH()), 1f);
         private static SKRect RowRect(int i) => new(PadX, Top + i * (RowH + Gap), LayoutW - PadX, Top + i * (RowH + Gap) + RowH);
 
+        private static SKRect AskRect(SKRect row) => new(row.Right - 66, row.Top + 20, row.Right - 6, row.Bottom - 3);
+
         public void Draw(SKCanvas canvas, SKRect rect, WidgetFrame frame)
         {
             float scale = Scale(rect), h = LayoutH();
@@ -290,7 +306,9 @@ internal sealed class GmailModule : INotchyModule
                 float ageW = age.MeasureText(when) + 8f;
                 canvas.DrawText(Ui.Ellipsize(it.From, from, r.Width - 20f - ageW), r.Left + 10f, r.Top + 17f, from);
                 canvas.DrawText(when, r.Right - 10f, r.Top + 17f, age);
-                canvas.DrawText(Ui.Ellipsize(it.Subject, subj, r.Width - 20f), r.Left + 10f, r.Top + 32f, subj);
+                bool canAsk = m._ctx.AskAi != null;
+                canvas.DrawText(Ui.Ellipsize(it.Subject, subj, r.Width - (canAsk ? 84f : 20f)), r.Left + 10f, r.Top + 32f, subj);
+                if (canAsk) GoogleUi.Button(canvas, AskRect(r), "Resumir", frame);
             }
 
             if (m._auth.SignedIn)
@@ -310,14 +328,20 @@ internal sealed class GmailModule : INotchyModule
             if (OpenBtn.Contains(lx, ly)) return m._auth.SignedIn ? new WidgetHit("inbox") : WidgetHit.None;
             if (AccountBtn.Contains(lx, ly)) return new WidgetHit(GoogleUi.AccountButton(m._auth).Action);
             for (int i = 0; i < _shown.Length; i++)
-                if (RowRect(i).Contains(lx, ly)) return new WidgetHit("thread:" + _shown[i].ThreadId);
+                if (RowRect(i).Contains(lx, ly))
+                    return new WidgetHit(m._ctx.AskAi != null && AskRect(RowRect(i)).Contains(lx, ly)
+                        ? "ask:" + _shown[i].Id : "thread:" + _shown[i].ThreadId);
             return WidgetHit.None;
         }
 
         public void OnAction(string? action, float x, float y)
         {
             if (GoogleUi.HandleAction(action, m._ctx, m._auth)) return;
-            if (action == "inbox") GoogleUi.Open(m.InboxUrl());
+            if (action?.StartsWith("ask:", StringComparison.Ordinal) == true)
+            {
+                if (m._items.FirstOrDefault(i => i.Id == action[4..]) is { } item) _ = m.SummarizeAsync(item);
+            }
+            else if (action == "inbox") GoogleUi.Open(m.InboxUrl());
             else if (action?.StartsWith("thread:", StringComparison.Ordinal) == true) GoogleUi.Open(m.ThreadUrl(action[7..]));
         }
     }

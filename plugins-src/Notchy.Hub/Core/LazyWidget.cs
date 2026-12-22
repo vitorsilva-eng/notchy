@@ -106,6 +106,8 @@ internal sealed class LazyWidget : IAutoWidthWidget, IDisposable
 
     public void OnRightClick() => _inner?.OnRightClick();
 
+    public bool AcceptsFileDropWhenCollapsed => Inner?.AcceptsFileDropWhenCollapsed ?? false;
+
     public bool AcceptsRightClick => _inner?.AcceptsRightClick ?? false;
 
     public bool AcceptsDoubleClick => _inner?.AcceptsDoubleClick ?? false;

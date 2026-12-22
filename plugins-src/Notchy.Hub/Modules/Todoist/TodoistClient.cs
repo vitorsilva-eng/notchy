@@ -208,6 +208,31 @@ internal sealed class TodoistClient
         }
     }
 
+    /// <summary>Creates one Inbox task with exactly this title (no date or "#project" parsing) and description.</summary>
+    public async Task<bool> AddTaskAsync(string title, string description, CancellationToken ct)
+    {
+        string? token = _token();
+        if (string.IsNullOrEmpty(token)) return false;
+        try
+        {
+            if (title.Length > 500) title = title[..499] + "…";
+            if (description.Length > 16000) description = description[..15999] + "…";
+            using var req = new HttpRequestMessage(HttpMethod.Post, ApiBase + "tasks")
+            {
+                Content = new StringContent("{\"content\":" + Json(title) + ",\"description\":" + Json(description) + "}", Encoding.UTF8, "application/json"),
+            };
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using var resp = await _ctx.Http.SendAsync(req, ct).ConfigureAwait(false);
+            if (!resp.IsSuccessStatusCode) HubLog.Warn($"[todoist] add task HTTP {(int)resp.StatusCode}");
+            return resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            HubLog.Warn($"[todoist] add task failed: {ex.GetType().Name}");
+            return false;
+        }
+    }
+
     /// <summary>Forget everything (new token, or the user removed it).</summary>
     public void Reset()
     {

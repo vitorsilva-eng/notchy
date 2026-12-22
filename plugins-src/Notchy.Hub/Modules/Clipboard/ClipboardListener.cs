@@ -114,6 +114,19 @@ internal sealed class ClipboardListener : IDisposable
         if (content != null) _onCopy(content);
     }
 
+    /// <summary>What is on the clipboard now, when the user asks for it. The caller owns the image.</summary>
+    internal static ClipContent? ReadNow()
+    {
+        if (!OpenClipboardRetry(IntPtr.Zero)) return null;
+        try
+        {
+            if (IsClipboardFormatAvailable(CF_UNICODETEXT) && ReadText() is { } text && !string.IsNullOrWhiteSpace(text))
+                return new ClipContent(text, null);
+            return IsClipboardFormatAvailable(CF_DIB) && ReadDib() is { } bmp ? new ClipContent(null, bmp) : null;
+        }
+        finally { CloseClipboard(); }
+    }
+
     private static bool IsExcluded()
     {
         if (FmtExclude != 0 && IsClipboardFormatAvailable(FmtExclude)) return true;

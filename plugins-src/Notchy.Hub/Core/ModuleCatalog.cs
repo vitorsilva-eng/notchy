@@ -1,3 +1,4 @@
+using Notchy.Hub.Modules.Ai;
 using Notchy.Hub.Modules.Clipboard;
 using Notchy.Hub.Modules.Focus;
 using Notchy.Hub.Modules.Google;
@@ -25,6 +26,7 @@ internal static class ModuleCatalog
         new(TodoistModule.ModuleKey, "Todoist", "Todoist", ctx => new TodoistModule(ctx)),
         new(GmailModule.ModuleKey, "Gmail", "Gmail", ctx => new GmailModule(ctx)),
         new(CalendarModule.ModuleKey, "Agenda", "Google Agenda", ctx => new CalendarModule(ctx)),
+        new(AiModule.ModuleKey, "Perguntar à IA", "Perguntar à IA (Claude, Ollama, Muse)", ctx => new AiModule(ctx)),
         new("status", "Notchy Hub", "Status do Hub (diagnóstico)", ctx => new StatusModule(ctx)),
     ];
 }
